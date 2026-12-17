@@ -19,18 +19,6 @@
     .sql-str { color: #86efac; }
     .sql-num { color: #fde047; }
     .sql-cmt { color: #64748b; font-style: italic; }
-
-    #yt-bg-video iframe {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 100vw;
-      height: 56.25vw;
-      min-width: 177.78vh;
-      min-height: 100vh;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-    }
   </style>
 </head>
 <body class="min-h-screen">
@@ -40,7 +28,6 @@
 
   <script>
     const OWNER_NAME = 'bekswsz67';
-    const YT_667_VIDEO_ID = '_BcHd1FvXdE';
 
     const DICT = {
       RU: {
@@ -64,9 +51,7 @@
         confirmFinishTitle: 'Подтвердить завершение экзамена?',
         confirmFinishSub: 'Проверьте прогресс перед отправкой работы.',
         answeredLabel: 'Отвечено', unansweredLabel: 'Без ответа', elapsedLabel: 'Прошло времени',
-        confirmFinishBtn: 'Да, завершить', answeredProgress: 'Заполнено',
-        soundOn: '667 Шиза: ЗВУК ВКЛ', soundOff: '667 Шиза: ВКЛЮЧИТЬ ЗВУК',
-        soundBlockedHint: 'Браузер мог приглушить автозвук — нажмите кнопку выше, чтобы включить звук 667.'
+        confirmFinishBtn: 'Да, завершить', answeredProgress: 'Заполнено'
       },
       EN: {
         brand: 'QuizCore', examTitle: 'Datebase Final', badge: 'Final exam',
@@ -89,9 +74,7 @@
         confirmFinishTitle: 'Confirm exam submission?',
         confirmFinishSub: 'Review your progress before finishing.',
         answeredLabel: 'Answered', unansweredLabel: 'Unanswered', elapsedLabel: 'Elapsed time',
-        confirmFinishBtn: 'Yes, finish', answeredProgress: 'Answered',
-        soundOn: '667 Shiza: AUDIO ON', soundOff: '667 Shiza: UNMUTE AUDIO',
-        soundBlockedHint: 'Browser may have muted autoplay — tap above to unmute 667.'
+        confirmFinishBtn: 'Yes, finish', answeredProgress: 'Answered'
       },
       KZ: {
         brand: 'QuizCore', examTitle: 'Datebase Final', badge: 'Final exam',
@@ -114,131 +97,7 @@
         confirmFinishTitle: 'Емтиханды аяқтауды растайсыз ба?',
         confirmFinishSub: 'Жұмысты жібермес бұрын нәтижені тексеріңіз.',
         answeredLabel: 'Жауап берілді', unansweredLabel: 'Жауапсыз', elapsedLabel: 'Өткен уақыт',
-        confirmFinishBtn: 'Иә, аяқтау', answeredProgress: 'Белгіленді',
-        soundOn: '667 Шиза: ДЫБЫС ҚОСУЛЫ', soundOff: '667 Шиза: ДЫБЫСТЫ ҚОСУ',
-        soundBlockedHint: 'Браузер автодыбысты бұғаттауы мүмкін — 667 дыбысын қосу үшін басыңыз.'
-      }
-    };
-
-    // --- YOUTUBE BACKGROUND PLAYER ДЛЯ ЭКРАНА РЕЗУЛЬТАТА ---
-    const YtResultBg = {
-      apiReady: false,
-      player: null,
-      active: false,
-      muted: false,
-      pendingStart: false,
-
-      ensureApi() {
-        if (window.YT && window.YT.Player) {
-          this.apiReady = true;
-          return;
-        }
-        if (document.getElementById('yt-iframe-api-script')) return;
-        const tag = document.createElement('script');
-        tag.id = 'yt-iframe-api-script';
-        tag.src = 'https://www.youtube.com/iframe_api';
-        document.head.appendChild(tag);
-      },
-
-      mountAndPlay() {
-        this.active = true;
-        this.ensureApi();
-        const mountEl = document.getElementById('yt-bg-video');
-        if (!mountEl) return;
-
-        if (!this.apiReady || !(window.YT && window.YT.Player)) {
-          this.pendingStart = true;
-          return;
-        }
-
-        this.pendingStart = false;
-        if (this.player && typeof this.player.destroy === 'function') {
-          try { this.player.destroy(); } catch (_) {}
-          this.player = null;
-        }
-
-        this.player = new window.YT.Player('yt-bg-video', {
-          videoId: YT_667_VIDEO_ID,
-          playerVars: {
-            autoplay: 1,
-            controls: 0,
-            disablekb: 1,
-            fs: 0,
-            loop: 1,
-            playlist: YT_667_VIDEO_ID,
-            modestbranding: 1,
-            playsinline: 1,
-            rel: 0,
-            iv_load_policy: 3
-          },
-          events: {
-            onReady: (ev) => {
-              if (!this.active) {
-                try { ev.target.stopVideo(); } catch (_) {}
-                return;
-              }
-              try {
-                ev.target.setVolume(85);
-                ev.target.unMute();
-                ev.target.playVideo();
-                setTimeout(() => {
-                  if (!this.active || !this.player) return;
-                  try {
-                    const isMuted = typeof this.player.isMuted === 'function' ? this.player.isMuted() : false;
-                    this.muted = Boolean(isMuted);
-                    if (!this.muted) {
-                      this.player.setVolume(85);
-                    }
-                    render();
-                  } catch (_) {}
-                }, 350);
-              } catch (_) {}
-            }
-          }
-        });
-      },
-
-      toggleMute() {
-        if (!this.player) {
-          this.mountAndPlay();
-          return;
-        }
-        try {
-          const currentlyMuted = typeof this.player.isMuted === 'function' ? this.player.isMuted() : this.muted;
-          if (currentlyMuted) {
-            this.player.unMute();
-            this.player.setVolume(85);
-            this.player.playVideo();
-            this.muted = false;
-          } else {
-            this.player.mute();
-            this.muted = true;
-          }
-        } catch (_) {
-          this.muted = !this.muted;
-        }
-        render();
-      },
-
-      stopAndDestroy() {
-        this.active = false;
-        this.pendingStart = false;
-        if (this.player) {
-          try {
-            if (typeof this.player.stopVideo === 'function') this.player.stopVideo();
-            if (typeof this.player.destroy === 'function') this.player.destroy();
-          } catch (_) {}
-          this.player = null;
-        }
-        const mountEl = document.getElementById('yt-bg-video');
-        if (mountEl) mountEl.innerHTML = '';
-      }
-    };
-
-    window.onYouTubeIframeAPIReady = function () {
-      YtResultBg.apiReady = true;
-      if (YtResultBg.active && (YtResultBg.pendingStart || S.view === 'result')) {
-        YtResultBg.mountAndPlay();
+        confirmFinishBtn: 'Иә, аяқтау', answeredProgress: 'Белгіленді'
       }
     };
 
@@ -250,6 +109,7 @@
       adminSecret: sessionStorage.getItem('qc_admin_secret') || '',
       view: 'home',
       finishModalOpen: false,
+      isFinishing: false,
       feedbackForm: { authorLabel: '', overallRating: 5, usabilityRating: 5, techIssues: false, comment: '' },
       adminForm: { studentName: '', score: '40' },
       questions: [],
@@ -401,7 +261,7 @@
 
     let lockCooldown = false;
     async function triggerViolation(reason) {
-      if (S.view !== 'exam' || !S.attempt || lockCooldown) return;
+      if (S.view !== 'exam' || S.isFinishing || !S.attempt || lockCooldown) return;
       lockCooldown = true;
       setTimeout(() => { lockCooldown = false; }, 1200);
       try {
@@ -410,12 +270,12 @@
         if (res.autoFinished) {
           stopTimer();
           S.finishModalOpen = false;
+          S.isFinishing = false;
           try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
           S.lastResult = { ...res.attempt, max_score: 40, title: tr('examTitle') };
+          S.attempt = null;
           S.view = 'result';
           await refreshPublicTables();
-          render();
-          YtResultBg.mountAndPlay();
           toast('3 / 3', 'error');
         } else {
           toast(`${tr('violationsWord')}: ${res.violationsCount}/3 (${reason})`, 'error');
@@ -424,8 +284,8 @@
       } catch (_) {}
     }
 
-    document.addEventListener('visibilitychange', () => { if (S.view === 'exam' && document.hidden) triggerViolation('Tab switched'); });
-    document.addEventListener('fullscreenchange', () => { if (S.view === 'exam' && !document.fullscreenElement) triggerViolation('Exited fullscreen'); });
+    document.addEventListener('visibilitychange', () => { if (S.view === 'exam' && !S.isFinishing && document.hidden) triggerViolation('Tab switched'); });
+    document.addEventListener('fullscreenchange', () => { if (S.view === 'exam' && !S.isFinishing && !document.fullscreenElement) triggerViolation('Exited fullscreen'); });
 
     document.addEventListener('keydown', (e) => {
       if (S.view !== 'exam' || S.finishModalOpen) return;
@@ -512,44 +372,30 @@
     }
 
     function mobileHeader() {
-      const isResult = S.view === 'result';
       return `
-        <header class="md:hidden sticky top-0 z-30 h-14 px-4 flex items-center justify-between ${
-          isResult
-            ? 'bg-black/35 backdrop-blur-md text-white border-b border-white/15'
-            : 'bg-white dark:bg-[#0c0e15] border-b border-[#e5e7eb] dark:border-[#1c2030]'
-        }">
+        <header class="md:hidden sticky top-0 z-30 h-14 px-4 bg-white dark:bg-[#0c0e15] border-b border-[#e5e7eb] dark:border-[#1c2030] flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <button type="button" onclick="S.mobileNavOpen=!S.mobileNavOpen; render();" class="w-9 h-9 rounded-lg border flex items-center justify-center text-sm font-bold ${
-              isResult ? 'border-white/25 bg-white/10 text-white' : 'border-[#e5e7eb] dark:border-[#252b3d]'
-            }">☰</button>
+            <button type="button" onclick="S.mobileNavOpen=!S.mobileNavOpen; render();" class="w-9 h-9 rounded-lg border border-[#e5e7eb] dark:border-[#252b3d] flex items-center justify-center text-sm font-bold">☰</button>
             <button type="button" onclick="Actions.go('home')" class="font-bold text-base tracking-tight">${tr('brand')}</button>
           </div>
           <div class="flex items-center gap-1.5">
-            ${['RU', 'EN', 'KZ'].map(l => `<button type="button" onclick="Actions.setLang('${l}');" class="px-2 py-1 rounded text-[11px] font-bold ${S.lang === l ? 'bg-[#5b5ce6] text-white' : 'opacity-80'}">${l}</button>`).join('')}
-            <button type="button" onclick="Actions.toggleTheme();" class="px-2.5 py-1.5 rounded-lg border text-xs ${
-              isResult ? 'border-white/25 bg-white/10 text-white' : 'border-[#e5e7eb] dark:border-[#252b3d]'
-            }">${S.theme === 'dark' ? '☀' : '☾'}</button>
+            ${['RU', 'EN', 'KZ'].map(l => `<button type="button" onclick="Actions.setLang('${l}');" class="px-2 py-1 rounded text-[11px] font-bold ${S.lang === l ? 'bg-[#5b5ce6] text-white' : 'opacity-70'}">${l}</button>`).join('')}
+            <button type="button" onclick="Actions.toggleTheme();" class="px-2.5 py-1.5 rounded-lg border border-[#e5e7eb] dark:border-[#252b3d] text-xs">${S.theme === 'dark' ? '☀' : '☾'}</button>
           </div>
         </header>
       `;
     }
 
     function sidebar() {
-      const isResult = S.view === 'result';
       const navItem = (viewKey, label, actionFn) => {
         const active = S.view === viewKey;
         return `
           <button onclick="S.mobileNavOpen=false; ${actionFn}" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition ${
-            isResult
-              ? (active
-                  ? 'bg-white/25 text-white border border-white/35'
-                  : 'text-white/80 hover:text-white hover:bg-white/10')
-              : (active
-                  ? 'bg-[#6366f1]/20 text-[#4f46e5] dark:text-white border border-[#6366f1]/40'
-                  : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5')
+            active
+              ? 'bg-[#6366f1]/20 text-[#4f46e5] dark:text-white border border-[#6366f1]/40'
+              : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5'
           }">
-            <span class="w-2 h-2 rounded-full ${active ? 'bg-[#6366f1]' : (isResult ? 'bg-white/50' : 'bg-gray-400 dark:bg-slate-600')} shrink-0"></span>
+            <span class="w-2 h-2 rounded-full ${active ? 'bg-[#6366f1]' : 'bg-gray-400 dark:bg-slate-600'} shrink-0"></span>
             <span class="truncate">${label}</span>
           </button>
         `;
@@ -562,13 +408,9 @@
         ? 'fixed inset-y-0 left-0 z-50 w-64 translate-x-0'
         : 'hidden md:flex';
 
-      const asideThemeClass = isResult
-        ? 'bg-black/35 backdrop-blur-md text-white border-r border-white/15'
-        : 'bg-white dark:bg-[#0c0e15] border-r border-[#e5e7eb] dark:border-[#1c2030]';
-
       return `
         ${mobileOverlay}
-        <aside class="${mobileDrawerClass} md:w-60 shrink-0 ${asideThemeClass} flex-col justify-between min-h-screen">
+        <aside class="${mobileDrawerClass} md:w-60 shrink-0 bg-white dark:bg-[#0c0e15] border-r border-[#e5e7eb] dark:border-[#1c2030] flex-col justify-between min-h-screen">
           <div class="p-3.5 space-y-4">
             <div class="flex items-center justify-between">
               <button onclick="S.mobileNavOpen=false; Actions.go('home')" class="flex items-center gap-2 px-1 text-left">
@@ -586,16 +428,16 @@
             </nav>
           </div>
 
-          <div class="p-3.5 border-t ${isResult ? 'border-white/15' : 'border-[#e5e7eb] dark:border-[#1c2030]'} space-y-2.5 text-xs">
+          <div class="p-3.5 border-t border-[#e5e7eb] dark:border-[#1c2030] space-y-2.5 text-xs">
             <div>
-              <div class="text-[11px] opacity-75 mb-1">${tr('language')}</div>
-              <div class="grid grid-cols-3 gap-1 p-1 rounded-lg border ${isResult ? 'bg-black/25 border-white/15' : 'bg-gray-100 dark:bg-[#0d1018] border-[#e5e7eb] dark:border-[#232838]'}">
-                ${['EN', 'RU', 'KZ'].map(l => `<button type="button" onclick="Actions.setLang('${l}');" class="py-1 rounded text-[11px] font-bold ${S.lang === l ? 'bg-[#5b5ce6] text-white' : 'opacity-80 hover:opacity-100'}">${l}</button>`).join('')}
+              <div class="text-[11px] opacity-65 mb-1">${tr('language')}</div>
+              <div class="grid grid-cols-3 gap-1 bg-gray-100 dark:bg-[#0d1018] p-1 rounded-lg border border-[#e5e7eb] dark:border-[#232838]">
+                ${['EN', 'RU', 'KZ'].map(l => `<button type="button" onclick="Actions.setLang('${l}');" class="py-1 rounded text-[11px] font-bold ${S.lang === l ? 'bg-[#5b5ce6] text-white' : 'opacity-70 hover:opacity-100'}">${l}</button>`).join('')}
               </div>
             </div>
             <div class="flex items-center justify-between pt-1">
-              <span class="text-[11px] opacity-75">${tr('theme')}</span>
-              <button type="button" onclick="Actions.toggleTheme();" class="px-2.5 py-1 rounded-md border text-[11px] font-medium ${isResult ? 'bg-white/15 border-white/25 text-white' : 'bg-gray-100 dark:bg-[#1b2030] border-[#d1d5db] dark:border-[#2a3146]'}">${S.theme === 'dark' ? tr('dark') : tr('light')}</button>
+              <span class="text-[11px] opacity-65">${tr('theme')}</span>
+              <button type="button" onclick="Actions.toggleTheme();" class="px-2.5 py-1 rounded-md bg-gray-100 dark:bg-[#1b2030] border border-[#d1d5db] dark:border-[#2a3146] text-[11px] font-medium">${S.theme === 'dark' ? tr('dark') : tr('light')}</button>
             </div>
           </div>
         </aside>
@@ -899,49 +741,28 @@
       const sc = Number(r.score || 0);
       const pct = Math.max(0, Math.min(100, Number(r.percentage ?? Math.round((sc / 40) * 100))));
       const pal = scorePalette(pct);
-      const audioOn = YtResultBg.active && !YtResultBg.muted;
 
       return `
-        <div class="relative min-h-[calc(100vh-4rem)] flex items-center justify-center px-2 sm:px-4">
-          <div class="w-full max-w-xl rounded-2xl border border-white/25 bg-black/45 backdrop-blur-md text-white p-5 sm:p-8 space-y-6 text-center shadow-2xl">
-            <h2 class="text-xl sm:text-2xl font-bold">${escapeHtml(r.title || tr('examTitle'))}</h2>
-            <div class="text-xs text-white/80">${escapeHtml(r.student_name || '')} · ${escapeHtml(r.status || 'COMPLETED')}</div>
+        <div class="max-w-xl mx-auto rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-8 space-y-6 text-center shadow-sm">
+          <h2 class="text-xl sm:text-2xl font-bold">${escapeHtml(r.title || tr('examTitle'))}</h2>
+          <div class="text-xs opacity-70">${escapeHtml(r.student_name || '')} · ${escapeHtml(r.status || 'COMPLETED')}</div>
 
-            <div class="rounded-xl border border-white/20 bg-black/35 backdrop-blur-sm px-4 sm:px-6 py-7 space-y-3">
-              <div class="text-xs font-medium text-white/75">${tr('yourScore')}</div>
-              <div class="text-4xl sm:text-5xl font-bold font-mono tracking-tight ${pal.text}">${fmtScore(sc)}/40</div>
-              <div class="text-sm font-medium text-white/85">${pct}%</div>
-              <div class="max-w-md mx-auto pt-2">
-                <div class="w-full h-2.5 rounded-full bg-white/20 overflow-hidden">
-                  <div class="h-full rounded-full ${pal.bar} transition-all" style="width:${pct}%"></div>
-                </div>
+          <div class="rounded-xl border border-[#e5e7eb] dark:border-[#1e2433] bg-[#f9fafb] dark:bg-[#0b0e16] px-4 sm:px-6 py-7 space-y-3">
+            <div class="text-xs font-medium opacity-65">${tr('yourScore')}</div>
+            <div class="text-4xl sm:text-5xl font-bold font-mono tracking-tight ${pal.text}">${fmtScore(sc)}/40</div>
+            <div class="text-sm font-medium opacity-75">${pct}%</div>
+            <div class="max-w-md mx-auto pt-2">
+              <div class="w-full h-2.5 rounded-full bg-gray-200 dark:bg-[#232836] overflow-hidden">
+                <div class="h-full rounded-full ${pal.bar} transition-all" style="width:${pct}%"></div>
               </div>
             </div>
-
-            <div class="flex flex-wrap items-center justify-center gap-2.5">
-              <button
-                type="button"
-                onclick="YtResultBg.toggleMute()"
-                class="px-4 py-2.5 rounded-lg text-xs font-semibold border transition backdrop-blur-sm ${
-                  audioOn
-                    ? 'bg-fuchsia-600/75 hover:bg-fuchsia-500/80 border-fuchsia-300/40 text-white'
-                    : 'bg-white/15 hover:bg-white/25 border-white/30 text-white'
-                }"
-              >
-                ${audioOn ? '🔊 ' + tr('soundOn') : '🔇 ' + tr('soundOff')}
-              </button>
-              <button
-                type="button"
-                onclick="Actions.go('home')"
-                class="px-5 py-2.5 rounded-lg text-xs font-semibold bg-[#5b5ce6]/75 hover:bg-[#4b4cd6]/85 border border-white/25 text-white backdrop-blur-sm"
-              >
-                ${tr('navExam')}
-              </button>
-            </div>
-
-            ${!audioOn ? `<div class="text-xs text-amber-200">${tr('soundBlockedHint')}</div>` : ''}
-            <div class="text-xs text-white/75">${tr('onlyFinalShown')}</div>
           </div>
+
+          <div class="flex justify-center">
+            <button onclick="Actions.go('home')" class="px-5 py-2.5 rounded-lg text-xs font-semibold bg-[#5b5ce6] hover:bg-[#4b4cd6] text-white">${tr('navExam')}</button>
+          </div>
+
+          <div class="text-xs opacity-65">${tr('onlyFinalShown')}</div>
         </div>
       `;
     }
@@ -1121,17 +942,11 @@
     function render() {
       applyTheme();
       const root = document.getElementById('app');
-
-      if (S.view !== 'result' && YtResultBg.active) {
-        YtResultBg.stopAndDestroy();
-      }
-
       if (S.view === 'exam') {
         root.innerHTML = `<main class="flex-1 p-4 sm:p-6 lg:p-8 w-full">${examView()}</main>`;
         return;
       }
 
-      const isResult = S.view === 'result';
       let content = '';
       if (S.view === 'home') content = homeView();
       else if (S.view === 'result') content = resultView();
@@ -1142,22 +957,12 @@
       else content = homeView();
 
       root.innerHTML = `
-        ${isResult ? `
-          <div class="fixed inset-0 z-0 overflow-hidden bg-black pointer-events-none">
-            <div id="yt-bg-video" class="w-full h-full"></div>
-            <div class="absolute inset-0 bg-black/45"></div>
-          </div>
-        ` : ''}
-        <div class="relative z-10 flex flex-col md:flex-row min-h-screen w-full">
+        <div class="flex flex-col md:flex-row min-h-screen w-full">
           ${mobileHeader()}
           ${sidebar()}
           <main class="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">${content}</main>
         </div>
       `;
-
-      if (isResult && !YtResultBg.player) {
-        YtResultBg.mountAndPlay();
-      }
     }
 
     const Actions = {
@@ -1167,9 +972,7 @@
         if (S.view === 'exam' && v !== 'exam') {
           stopTimer();
           S.finishModalOpen = false;
-        }
-        if (v !== 'result') {
-          YtResultBg.stopAndDestroy();
+          S.isFinishing = false;
         }
         S.view = v;
         if (v === 'home') await refreshPublicTables();
@@ -1199,7 +1002,6 @@
           render();
           return;
         }
-        YtResultBg.stopAndDestroy();
         try {
           const startData = await api('/api/attempts/start', 'POST', {
             studentName: cleanName,
@@ -1212,6 +1014,7 @@
           S.answers = {};
           S.savedMap = {};
           S.finishModalOpen = false;
+          S.isFinishing = false;
           S.view = 'exam';
           startTimer(Number(startData.durationSeconds || 120 * 60));
           if (window.innerWidth >= 768 && document.documentElement.requestFullscreen) {
@@ -1265,7 +1068,8 @@
       },
 
       async finishExam() {
-        if (!S.attempt) return;
+        if (!S.attempt || S.isFinishing) return;
+        S.isFinishing = true;
         stopTimer();
         S.finishModalOpen = false;
         try {
@@ -1273,17 +1077,17 @@
           try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
           S.lastResult = { ...d.attempt, max_score: 40, title: tr('examTitle') };
           S.attempt = null;
+          S.isFinishing = false;
           S.view = 'result';
           await refreshPublicTables();
           render();
-          YtResultBg.mountAndPlay();
         } catch (err) {
+          S.isFinishing = false;
           toast(err.message, 'error');
         }
       },
 
       async openResults() {
-        YtResultBg.stopAndDestroy();
         try {
           const d = await api('/api/results');
           S.results = d.attempts || [];
@@ -1295,7 +1099,6 @@
       },
 
       async openLeaderboard() {
-        YtResultBg.stopAndDestroy();
         try {
           const d = await api('/api/leaderboard');
           S.leaderboard = d.leaderboard || [];
@@ -1307,7 +1110,6 @@
       },
 
       async openAdmin() {
-        YtResultBg.stopAndDestroy();
         if (!isOwner()) {
           toast('Нет прав владельца', 'error');
           return;
