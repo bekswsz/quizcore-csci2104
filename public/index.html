@@ -25,10 +25,9 @@
 
     const DICT = {
       RU: {
-        brand: 'QuizCore', examTitle: 'Экзамен по всем лекциям (1–12)', badge: '1260+ вопросов',
+        brand: 'QuizCore', examTitle: 'Datebase Final', badge: 'Final exam',
         navExam: 'Экзамен', navResults: 'Результаты', navLeaderboard: 'Лидеры', navAdmin: 'Админ-панель', navFeedback: 'Отзыв',
         studentNamePh: 'Ваше имя (необязательно)', startExam: 'Начать экзамен',
-        examInfo: 'База включает 1260+ генерируемых вопросов по лекциям 1–12. При повторном прохождении вопросы подбираются заново без повторов.',
         yourScore: 'Ваш балл', onlyFinalShown: 'Показывается только итоговый балл.',
         startedCol: 'ВРЕМЯ', scoreCol: 'БАЛЛ', pctCol: 'ПРОЦЕНТ', userCol: 'УЧАСТНИК', ptsUnit: 'Б.',
         noResults: 'Завершённых попыток пока нет.', feedbackTitle: 'Отзыв', feedbackSub: 'Оставьте комментарий по экзамену.',
@@ -44,10 +43,9 @@
         adminTitle: 'Панель владельца (bekswsz67)', addEntryBtn: 'Добавить запись', clearAllBtn: 'Очистить все записи', deleteBtn: 'Удалить'
       },
       EN: {
-        brand: 'QuizCore', examTitle: 'Full Course Exam (Lectures 1–12)', badge: '1260+ questions',
+        brand: 'QuizCore', examTitle: 'Datebase Final', badge: 'Final exam',
         navExam: 'Exam', navResults: 'Results', navLeaderboard: 'Leaderboard', navAdmin: 'Admin Panel', navFeedback: 'Feedback',
         studentNamePh: 'Your name (optional)', startExam: 'Start Exam',
-        examInfo: 'Bank contains 1260+ generated questions across Lectures 1–12. New attempts prioritize fresh unseen questions.',
         yourScore: 'Your score', onlyFinalShown: 'Only the final score is shown.',
         startedCol: 'TIME', scoreCol: 'SCORE', pctCol: 'PERCENT', userCol: 'PARTICIPANT', ptsUnit: 'pts',
         noResults: 'No completed attempts yet.', feedbackTitle: 'Feedback', feedbackSub: 'Leave feedback about the exam.',
@@ -63,10 +61,9 @@
         adminTitle: 'Owner Panel (bekswsz67)', addEntryBtn: 'Add Entry', clearAllBtn: 'Clear All Entries', deleteBtn: 'Delete'
       },
       KZ: {
-        brand: 'QuizCore', examTitle: 'Барлық дәріс бойынша емтихан (1–12)', badge: '1260+ сұрақ',
+        brand: 'QuizCore', examTitle: 'Datebase Final', badge: 'Final exam',
         navExam: 'Емтихан', navResults: 'Нәтижелер', navLeaderboard: 'Көшбасшылар', navAdmin: 'Әкімші панелі', navFeedback: 'Пікір',
         studentNamePh: 'Атыңыз (міндетті емес)', startExam: 'Емтиханды бастау',
-        examInfo: '1–12 дәрістер бойынша 1260+ сұрақ бар. Қайта тапсырғанда сұрақтар қайталанбай жаңартылады.',
         yourScore: 'Сіздің балыңыз', onlyFinalShown: 'Тек қорытынды балл көрсетіледі.',
         startedCol: 'УАҚЫТЫ', scoreCol: 'БАЛЛ', pctCol: 'ПАЙЫЗ', userCol: 'ҚАТЫСУШЫ', ptsUnit: 'Б.',
         noResults: 'Аяқталған әрекеттер әлі жоқ.', feedbackTitle: 'Пікір', feedbackSub: 'Емтихан бойынша пікір қалдырыңыз.',
@@ -74,7 +71,7 @@
         cancel: 'Бас тарту', send: 'Жіберу', feedbackSent: 'Пікір жіберілді!',
         finishBtn: 'Аяқтау', saveAns: 'Жауапты сақтау', saveAnsPlural: 'Жауаптарды сақтау',
         savedToast: 'Жауап сақталды.', selectOne: 'Бір нұсқаны таңдаңыз:', enterYourAnswer: 'Жауапты жазыңыз:',
-        typeAnswerPh: 'Жауапты жаңыз...', fillInBlanks: 'Бос орындарды толтырыңыз:',
+        typeAnswerPh: 'Жауапты жазыңыз...', fillInBlanks: 'Бос орындарды толтырыңыз:',
         blank1: '1-бос орын', blank2: '2-бос орын', blank1Ph: '1-жауап', blank2Ph: '2-жауап',
         noAnswerYet: 'Жауап сақталмаған', answerSavedAt: 'Жауап сақталды',
         canChangeUntilFinish: 'Емтихан аяқталғанша жауапты өзгертуге болады.', violationsWord: 'Ереже бұзу',
@@ -100,7 +97,7 @@
       idx: 0,
       answers: {},
       savedMap: {},
-      secondsLeft: 60 * 60,
+      secondsLeft: 120 * 60,
       timerId: null
     };
 
@@ -182,9 +179,9 @@
       if (S.timerId) { clearInterval(S.timerId); S.timerId = null; }
     }
 
-    function startTimer() {
+    function startTimer(durationSec = 120 * 60) {
       stopTimer();
-      S.secondsLeft = 60 * 60;
+      S.secondsLeft = durationSec;
       S.timerId = setInterval(() => {
         if (S.view !== 'exam') return;
         S.secondsLeft -= 1;
@@ -332,11 +329,7 @@
           <div class="rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <h1 class="text-lg sm:text-xl font-bold">${tr('examTitle')}</h1>
-              <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-[#5b5ce6]/15 text-[#5b5ce6] dark:text-indigo-300 border border-[#5b5ce6]/30">${tr('badge')}</span>
-            </div>
-
-            <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-3.5 text-xs text-indigo-900 dark:text-indigo-200">
-              ${tr('examInfo')}
+              <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-rose-600 text-white">${tr('badge')}</span>
             </div>
 
             <div class="flex flex-col sm:flex-row gap-3">
@@ -695,7 +688,7 @@
         try {
           const startData = await api('/api/attempts/start', 'POST', {
             studentName: S.studentName,
-            quizId: 'csci2104-all-12-lectures'
+            quizId: 'datebase-final-1-12'
           });
           S.questions = startData.questions || [];
           S.maxScore = 40;
@@ -704,7 +697,7 @@
           S.answers = {};
           S.savedMap = {};
           S.view = 'exam';
-          startTimer();
+          startTimer(Number(startData.durationSeconds || 120 * 60));
           if (window.innerWidth >= 768 && document.documentElement.requestFullscreen) {
             document.documentElement.requestFullscreen().catch(() => {});
           }
