@@ -51,7 +51,8 @@
         confirmFinishTitle: 'Подтвердить завершение экзамена?',
         confirmFinishSub: 'Проверьте прогресс перед отправкой работы.',
         answeredLabel: 'Отвечено', unansweredLabel: 'Без ответа', elapsedLabel: 'Прошло времени',
-        confirmFinishBtn: 'Да, завершить', answeredProgress: 'Заполнено'
+        confirmFinishBtn: 'Да, завершить', answeredProgress: 'Заполнено',
+        soundOn: '667 Шиза: ВКЛ', soundOff: '667 Шиза: ВЫКЛ', soundBlockedHint: 'Нажмите кнопку звука, если браузер заблокировал автозапуск.'
       },
       EN: {
         brand: 'QuizCore', examTitle: 'Datebase Final', badge: 'Final exam',
@@ -74,7 +75,8 @@
         confirmFinishTitle: 'Confirm exam submission?',
         confirmFinishSub: 'Review your progress before finishing.',
         answeredLabel: 'Answered', unansweredLabel: 'Unanswered', elapsedLabel: 'Elapsed time',
-        confirmFinishBtn: 'Yes, finish', answeredProgress: 'Answered'
+        confirmFinishBtn: 'Yes, finish', answeredProgress: 'Answered',
+        soundOn: '667 Schizo: ON', soundOff: '667 Schizo: OFF', soundBlockedHint: 'Tap the sound button if autoplay was blocked by browser.'
       },
       KZ: {
         brand: 'QuizCore', examTitle: 'Datebase Final', badge: 'Final exam',
@@ -97,7 +99,189 @@
         confirmFinishTitle: 'Емтиханды аяқтауды растайсыз ба?',
         confirmFinishSub: 'Жұмысты жібермес бұрын нәтижені тексеріңіз.',
         answeredLabel: 'Жауап берілді', unansweredLabel: 'Жауапсыз', elapsedLabel: 'Өткен уақыт',
-        confirmFinishBtn: 'Иә, аяқтау', answeredProgress: 'Белгіленді'
+        confirmFinishBtn: 'Иә, аяқтау', answeredProgress: 'Белгіленді',
+        soundOn: '667 Шиза: ҚОСУЛЫ', soundOff: '667 Шиза: ӨШІРУЛІ', soundBlockedHint: 'Автоойнату бұғатталса, дыбыс түймесін басыңыз.'
+      }
+    };
+
+    // --- 667 ШИЗА АГРЕССИВНЫЙ СИНТ/БОВАНК-БИТ НА WEB AUDIO API ---
+    const SchizoAudio = {
+      ctx: null,
+      timerId: null,
+      step: 0,
+      playing: false,
+      blocked: false,
+
+      ensureContext() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!this.ctx) {
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          return this.ctx.resume().then(() => this.ctx).catch(() => null);
+        }
+        return Promise.resolve(this.ctx);
+      },
+
+      makeDistortionCurve(amount = 140) {
+        const samples = 256;
+        const curve = new Float32Array(samples);
+        const deg = Math.PI / 180;
+        for (let i = 0; i < samples; ++i) {
+          const x = (i * 2) / samples - 1;
+          curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+        }
+        return curve;
+      },
+
+      play808(freq, dur = 0.28, gainPeak = 0.32) {
+        if (!this.ctx || !this.playing) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const shaper = this.ctx.createWaveShaper();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq * 1.45, now);
+        osc.frequency.exponentialRampToValueAtTime(freq, now + 0.035);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(32, freq * 0.72), now + dur);
+
+        shaper.curve = this.makeDistortionCurve(160);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        osc.connect(shaper);
+        shaper.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      },
+
+      playSchizoLead(freq, dur = 0.14, gainPeak = 0.11) {
+        if (!this.ctx || !this.playing) return;
+        const now = this.ctx.currentTime;
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc1.type = 'square';
+        osc2.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq * 1.012, now);
+        osc2.frequency.linearRampToValueAtTime(freq * 0.94, now + dur);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1400 + ((this.step * 170) % 1600), now);
+        filter.Q.setValueAtTime(3.2, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(gainPeak, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + dur + 0.02);
+        osc2.stop(now + dur + 0.02);
+      },
+
+      playHat(open = false) {
+        if (!this.ctx || !this.playing) return;
+        const now = this.ctx.currentTime;
+        const dur = open ? 0.12 : 0.04;
+        const bufferSize = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(6800, now);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(open ? 0.09 : 0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        noise.connect(hp);
+        hp.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        noise.start(now);
+        noise.stop(now + dur + 0.01);
+      },
+
+      tick() {
+        if (!this.playing) return;
+        const s = this.step % 16;
+        const bar = Math.floor(this.step / 16) % 4;
+
+        const bassPattern = [55, 0, 55, 65.41, 0, 55, 73.42, 0, 51.91, 0, 51.91, 61.74, 0, 77.78, 65.41, 55];
+        const leadNotes = [440, 622.25, 880, 587.33, 932.33, 466.16, 783.99, 1046.5];
+
+        const bFreq = bassPattern[s];
+        if (bFreq > 0) {
+          this.play808(bFreq, s % 4 === 0 ? 0.34 : 0.2, 0.28);
+        }
+
+        this.playHat(s === 6 || s === 14);
+
+        if (s % 2 === 0 || (bar === 3 && s >= 10)) {
+          const lFreq = leadNotes[(s + bar * 3) % leadNotes.length];
+          this.playSchizoLead(lFreq, s % 4 === 2 ? 0.18 : 0.1, 0.095);
+        }
+
+        this.step += 1;
+      },
+
+      async start() {
+        this.stop();
+        this.playing = true;
+        this.blocked = false;
+        this.step = 0;
+
+        const ctx = await this.ensureContext();
+        if (!ctx || ctx.state !== 'running') {
+          this.blocked = true;
+          render();
+          return;
+        }
+
+        this.tick();
+        const stepMs = Math.round((60 / 156 / 4) * 1000);
+        this.timerId = setInterval(() => this.tick(), stepMs);
+        render();
+      },
+
+      stop() {
+        this.playing = false;
+        if (this.timerId) {
+          clearInterval(this.timerId);
+          this.timerId = null;
+        }
+      },
+
+      async toggle() {
+        if (this.playing && !this.blocked) {
+          this.stop();
+          this.blocked = false;
+          render();
+        } else {
+          await this.start();
+        }
       }
     };
 
@@ -273,6 +457,7 @@
           S.lastResult = { ...res.attempt, max_score: 40, title: tr('examTitle') };
           S.view = 'result';
           await refreshPublicTables();
+          void SchizoAudio.start();
           toast('3 / 3', 'error');
         } else {
           toast(`${tr('violationsWord')}: ${res.violationsCount}/3 (${reason})`, 'error');
@@ -738,6 +923,7 @@
       const sc = Number(r.score || 0);
       const pct = Math.max(0, Math.min(100, Number(r.percentage ?? Math.round((sc / 40) * 100))));
       const pal = scorePalette(pct);
+      const audioActive = SchizoAudio.playing && !SchizoAudio.blocked;
 
       return `
         <div class="max-w-xl mx-auto rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-8 space-y-6 text-center shadow-sm">
@@ -755,7 +941,22 @@
             </div>
           </div>
 
-          <button onclick="Actions.go('home')" class="px-5 py-2.5 rounded-lg text-xs font-semibold bg-[#5b5ce6] text-white">${tr('navExam')}</button>
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onclick="void SchizoAudio.toggle()"
+              class="px-4 py-2.5 rounded-lg text-xs font-semibold border transition ${
+                audioActive
+                  ? 'bg-fuchsia-600 text-white border-fuchsia-500 hover:bg-fuchsia-500'
+                  : 'bg-gray-100 dark:bg-[#181d2b] border-[#d1d5db] dark:border-[#2a3146] hover:bg-gray-200 dark:hover:bg-white/10'
+              }"
+            >
+              ${audioActive ? '🔊 ' + tr('soundOn') : '🔇 ' + tr('soundOff')}
+            </button>
+            <button onclick="Actions.go('home')" class="px-5 py-2.5 rounded-lg text-xs font-semibold bg-[#5b5ce6] hover:bg-[#4b4cd6] text-white">${tr('navExam')}</button>
+          </div>
+
+          ${SchizoAudio.blocked ? `<div class="text-xs text-amber-600 dark:text-amber-300">${tr('soundBlockedHint')}</div>` : ''}
           <div class="text-xs opacity-65">${tr('onlyFinalShown')}</div>
         </div>
       `;
@@ -967,6 +1168,9 @@
           stopTimer();
           S.finishModalOpen = false;
         }
+        if (v !== 'result') {
+          SchizoAudio.stop();
+        }
         S.view = v;
         if (v === 'home') await refreshPublicTables();
         render();
@@ -995,6 +1199,7 @@
           render();
           return;
         }
+        SchizoAudio.stop();
         try {
           const startData = await api('/api/attempts/start', 'POST', {
             studentName: cleanName,
@@ -1071,12 +1276,14 @@
           S.view = 'result';
           await refreshPublicTables();
           render();
+          void SchizoAudio.start();
         } catch (err) {
           toast(err.message, 'error');
         }
       },
 
       async openResults() {
+        SchizoAudio.stop();
         try {
           const d = await api('/api/results');
           S.results = d.attempts || [];
@@ -1088,6 +1295,7 @@
       },
 
       async openLeaderboard() {
+        SchizoAudio.stop();
         try {
           const d = await api('/api/leaderboard');
           S.leaderboard = d.leaderboard || [];
@@ -1099,6 +1307,7 @@
       },
 
       async openAdmin() {
+        SchizoAudio.stop();
         if (!isOwner()) {
           toast('Нет прав владельца', 'error');
           return;
