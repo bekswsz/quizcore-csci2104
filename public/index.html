@@ -13,7 +13,13 @@
       theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] } } }
     };
   </script>
-  <style>body { font-family: 'Inter', sans-serif; }</style>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .sql-kw { color: #93c5fd; font-weight: 600; }
+    .sql-str { color: #86efac; }
+    .sql-num { color: #fde047; }
+    .sql-cmt { color: #64748b; font-style: italic; }
+  </style>
 </head>
 <body class="min-h-screen">
 
@@ -29,54 +35,69 @@
         navExam: 'Экзамен', navResults: 'Результаты', navLeaderboard: 'Лидеры', navAdmin: 'Админ-панель', navFeedback: 'Отзыв',
         studentNamePh: 'Введите ваше имя *', nameRequiredErr: 'Сначала введите своё имя — без него экзамен не начнётся.',
         startExam: 'Начать экзамен', yourScore: 'Ваш балл', onlyFinalShown: 'Показывается только итоговый балл.',
-        startedCol: 'ВРЕМЯ', scoreCol: 'БАЛЛ', pctCol: 'ПРОЦЕНТ', userCol: 'УЧАСТНИК', ptsUnit: 'Б.',
+        startedCol: 'ВРЕМЯ', scoreCol: 'БАЛЛ', pctCol: 'ПРОЦЕНТ', userCol: 'УЧАСТНИК', timeCol: 'ВРЕМЯ ПРОХОЖДЕНИЯ', triesCol: 'ПОПЫТКИ', ptsUnit: 'Б.',
         noResults: 'Завершённых попыток пока нет.', feedbackTitle: 'Отзыв', feedbackSub: 'Оставьте комментарий по экзамену.',
         authorLabel: 'Имя (необязательно)', qOverall: 'Общая оценка (1–5) *', qImprove: 'Комментарий',
         cancel: 'Отмена', send: 'Отправить', feedbackSent: 'Отзыв отправлен!',
         finishBtn: 'Завершить', prevBtn: 'Назад', saveAns: 'Далее', saveAnsPlural: 'Далее',
-        savedToast: 'Ответ зафиксирован.', selectOne: 'Выберите один вариант:', enterYourAnswer: 'Введите ответ:',
+        selectOne: 'Выберите один вариант:', enterYourAnswer: 'Введите ответ:',
         typeAnswerPh: 'Введите ответ...', fillInBlanks: 'Заполните пропуски:',
         blank1: 'Пропуск 1', blank2: 'Пропуск 2', blank1Ph: 'Ответ для 1', blank2Ph: 'Ответ для 2',
         noAnswerYet: 'Ответ не выбран', answerSavedAt: 'Ответ зафиксирован',
-        canChangeUntilFinish: 'Ответ можно изменить до завершения экзамена.', violationsWord: 'Нарушения',
-        theme: 'Тема', light: 'Светлая', dark: 'Тёмная', language: 'Язык',
-        adminTitle: 'Панель владельца (bekswsz67)', addEntryBtn: 'Добавить запись', clearAllBtn: 'Очистить все записи', deleteBtn: 'Удалить'
+        canChangeUntilFinish: 'Ответ можно изменить до завершения экзамена. Горячие клавиши: 1–4 — выбор, ←/→ — переход.',
+        violationsWord: 'Нарушения', theme: 'Тема', light: 'Светлая', dark: 'Тёмная', language: 'Язык',
+        adminTitle: 'Панель владельца', adminSecretPh: 'Ключ администратора (ADMIN_SECRET)',
+        addEntryBtn: 'Добавить запись', clearAllBtn: 'Очистить все записи', deleteBtn: 'Удалить',
+        confirmFinishTitle: 'Подтвердить завершение экзамена?',
+        confirmFinishSub: 'Проверьте прогресс перед отправкой работы.',
+        answeredLabel: 'Отвечено', unansweredLabel: 'Без ответа', elapsedLabel: 'Прошло времени',
+        confirmFinishBtn: 'Да, завершить', answeredProgress: 'Заполнено'
       },
       EN: {
         brand: 'QuizCore', examTitle: 'Datebase Final', badge: 'Final exam',
         navExam: 'Exam', navResults: 'Results', navLeaderboard: 'Leaderboard', navAdmin: 'Admin Panel', navFeedback: 'Feedback',
         studentNamePh: 'Enter your name *', nameRequiredErr: 'Enter your name first — starting without a name is not allowed.',
         startExam: 'Start Exam', yourScore: 'Your score', onlyFinalShown: 'Only the final score is shown.',
-        startedCol: 'TIME', scoreCol: 'SCORE', pctCol: 'PERCENT', userCol: 'PARTICIPANT', ptsUnit: 'pts',
+        startedCol: 'TIME', scoreCol: 'SCORE', pctCol: 'PERCENT', userCol: 'PARTICIPANT', timeCol: 'DURATION', triesCol: 'ATTEMPTS', ptsUnit: 'pts',
         noResults: 'No completed attempts yet.', feedbackTitle: 'Feedback', feedbackSub: 'Leave feedback about the exam.',
         authorLabel: 'Name (optional)', qOverall: 'Overall rating (1–5) *', qImprove: 'Comment',
         cancel: 'Cancel', send: 'Submit', feedbackSent: 'Feedback submitted!',
         finishBtn: 'Finish', prevBtn: 'Back', saveAns: 'Next', saveAnsPlural: 'Next',
-        savedToast: 'Answer recorded.', selectOne: 'Select one option:', enterYourAnswer: 'Enter your answer:',
+        selectOne: 'Select one option:', enterYourAnswer: 'Enter your answer:',
         typeAnswerPh: 'Type your answer...', fillInBlanks: 'Fill in the blanks:',
         blank1: 'Blank 1', blank2: 'Blank 2', blank1Ph: 'Answer for blank 1', blank2Ph: 'Answer for blank 2',
         noAnswerYet: 'No answer yet', answerSavedAt: 'Answer recorded',
-        canChangeUntilFinish: 'You can change your answer until finishing.', violationsWord: 'Violations',
-        theme: 'Theme', light: 'Light', dark: 'Dark', language: 'Language',
-        adminTitle: 'Owner Panel (bekswsz67)', addEntryBtn: 'Add Entry', clearAllBtn: 'Clear All Entries', deleteBtn: 'Delete'
+        canChangeUntilFinish: 'You can change your answer until finishing. Shortcuts: 1–4 select, ←/→ navigate.',
+        violationsWord: 'Violations', theme: 'Theme', light: 'Light', dark: 'Dark', language: 'Language',
+        adminTitle: 'Owner Panel', adminSecretPh: 'Admin secret (ADMIN_SECRET)',
+        addEntryBtn: 'Add Entry', clearAllBtn: 'Clear All Entries', deleteBtn: 'Delete',
+        confirmFinishTitle: 'Confirm exam submission?',
+        confirmFinishSub: 'Review your progress before finishing.',
+        answeredLabel: 'Answered', unansweredLabel: 'Unanswered', elapsedLabel: 'Elapsed time',
+        confirmFinishBtn: 'Yes, finish', answeredProgress: 'Answered'
       },
       KZ: {
         brand: 'QuizCore', examTitle: 'Datebase Final', badge: 'Final exam',
         navExam: 'Емтихан', navResults: 'Нәтижелер', navLeaderboard: 'Көшбасшылар', navAdmin: 'Әкімші панелі', navFeedback: 'Пікір',
         studentNamePh: 'Атыңызды енгізіңіз *', nameRequiredErr: 'Алдымен атыңызды жазыңыз — онсыз емтихан басталмайды.',
         startExam: 'Емтиханды бастау', yourScore: 'Сіздің балыңыз', onlyFinalShown: 'Тек қорытынды балл көрсетіледі.',
-        startedCol: 'УАҚЫТЫ', scoreCol: 'БАЛЛ', pctCol: 'ПАЙЫЗ', userCol: 'ҚАТЫСУШЫ', ptsUnit: 'Б.',
+        startedCol: 'УАҚЫТЫ', scoreCol: 'БАЛЛ', pctCol: 'ПАЙЫЗ', userCol: 'ҚАТЫСУШЫ', timeCol: 'ӨТУ УАҚЫТЫ', triesCol: 'ӘРЕКЕТТЕР', ptsUnit: 'Б.',
         noResults: 'Аяқталған әрекеттер әлі жоқ.', feedbackTitle: 'Пікір', feedbackSub: 'Емтихан бойынша пікір қалдырыңыз.',
         authorLabel: 'Аты (міндетті емес)', qOverall: 'Жалпы баға (1–5) *', qImprove: 'Пікір',
         cancel: 'Бас тарту', send: 'Жіберу', feedbackSent: 'Пікір жіберілді!',
         finishBtn: 'Аяқтау', prevBtn: 'Артқа', saveAns: 'Келесі', saveAnsPlural: 'Келесі',
-        savedToast: 'Жауап белгіленді.', selectOne: 'Бір нұсқаны таңдаңыз:', enterYourAnswer: 'Жауапты жазыңыз:',
+        selectOne: 'Бір нұсқаны таңдаңыз:', enterYourAnswer: 'Жауапты жазыңыз:',
         typeAnswerPh: 'Жауапты жазыңыз...', fillInBlanks: 'Бос орындарды толтырыңыз:',
         blank1: '1-бос орын', blank2: '2-бос орын', blank1Ph: '1-жауап', blank2Ph: '2-жауап',
         noAnswerYet: 'Жауап таңдалмаған', answerSavedAt: 'Жауап белгіленді',
-        canChangeUntilFinish: 'Емтихан аяқталғанша жауапты өзгертуге болады.', violationsWord: 'Ереже бұзу',
-        theme: 'Тема', light: 'Жарық', dark: 'Қараңғы', language: 'Тіл',
-        adminTitle: 'Иесінің панелі (bekswsz67)', addEntryBtn: 'Жазба қосу', clearAllBtn: 'Барлығын тазалау', deleteBtn: 'Өшіру'
+        canChangeUntilFinish: 'Емтихан аяқталғанша жауапты өзгертуге болады. Пернелер: 1–4 таңдау, ←/→ ауысу.',
+        violationsWord: 'Ереже бұзу', theme: 'Тема', light: 'Жарық', dark: 'Қараңғы', language: 'Тіл',
+        adminTitle: 'Иесінің панелі', adminSecretPh: 'Әкімші кілті (ADMIN_SECRET)',
+        addEntryBtn: 'Жазба қосу', clearAllBtn: 'Барлығын тазалау', deleteBtn: 'Өшіру',
+        confirmFinishTitle: 'Емтиханды аяқтауды растайсыз ба?',
+        confirmFinishSub: 'Жұмысты жібермес бұрын нәтижені тексеріңіз.',
+        answeredLabel: 'Жауап берілді', unansweredLabel: 'Жауапсыз', elapsedLabel: 'Өткен уақыт',
+        confirmFinishBtn: 'Иә, аяқтау', answeredProgress: 'Белгіленді'
       }
     };
 
@@ -85,7 +106,9 @@
       theme: localStorage.getItem('qc_theme') || 'light',
       mobileNavOpen: false,
       studentName: localStorage.getItem('qc_student_name') || '',
+      adminSecret: sessionStorage.getItem('qc_admin_secret') || '',
       view: 'home',
+      finishModalOpen: false,
       feedbackForm: { authorLabel: '', overallRating: 5, usabilityRating: 5, techIssues: false, comment: '' },
       adminForm: { studentName: '', score: '40' },
       questions: [],
@@ -98,6 +121,7 @@
       answers: {},
       savedMap: {},
       secondsLeft: 120 * 60,
+      durationSeconds: 120 * 60,
       timerId: null
     };
 
@@ -129,6 +153,14 @@
       if (Number.isNaN(d.getTime())) return iso;
       const pad = n => String(n).padStart(2, '0');
       return `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function fmtDuration(sec) {
+      const s = Math.max(0, Number(sec || 0));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      if (m === 0) return `${rem}s`;
+      return `${m}m ${String(rem).padStart(2, '0')}s`;
     }
 
     function scorePalette(pct) {
@@ -164,10 +196,14 @@
       setTimeout(() => d.remove(), 3000);
     }
 
-    async function api(url, method = 'GET', body = null) {
+    async function api(url, method = 'GET', body = null, extraHeaders = {}) {
+      const headers = Object.assign({ 'Content-Type': 'application/json' }, extraHeaders);
+      if (S.adminSecret) {
+        headers['x-admin-secret'] = S.adminSecret;
+      }
       const r = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: body ? JSON.stringify(body) : null
       });
       const data = await r.json().catch(() => ({}));
@@ -189,13 +225,18 @@
 
     function startTimer(durationSec = 120 * 60) {
       stopTimer();
+      S.durationSeconds = durationSec;
       S.secondsLeft = durationSec;
       S.timerId = setInterval(() => {
         if (S.view !== 'exam') return;
         S.secondsLeft -= 1;
         const el = document.getElementById('exam-timer');
         if (el) el.textContent = formatTime(S.secondsLeft);
-        if (S.secondsLeft <= 0) { stopTimer(); Actions.finishExam(); }
+        if (S.secondsLeft <= 0) {
+          stopTimer();
+          S.finishModalOpen = false;
+          Actions.finishExam();
+        }
       }, 1000);
     }
 
@@ -213,6 +254,10 @@
       return Boolean(a && String(a).trim());
     }
 
+    function answeredCount() {
+      return S.questions.reduce((acc, q) => acc + (isAnswered(q) ? 1 : 0), 0);
+    }
+
     let lockCooldown = false;
     async function triggerViolation(reason) {
       if (S.view !== 'exam' || !S.attempt || lockCooldown) return;
@@ -223,6 +268,7 @@
         S.attempt = res.attempt;
         if (res.autoFinished) {
           stopTimer();
+          S.finishModalOpen = false;
           try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
           S.lastResult = { ...res.attempt, max_score: 40, title: tr('examTitle') };
           S.view = 'result';
@@ -238,6 +284,38 @@
     document.addEventListener('visibilitychange', () => { if (S.view === 'exam' && document.hidden) triggerViolation('Tab switched'); });
     document.addEventListener('fullscreenchange', () => { if (S.view === 'exam' && !document.fullscreenElement) triggerViolation('Exited fullscreen'); });
 
+    document.addEventListener('keydown', (e) => {
+      if (S.view !== 'exam' || S.finishModalOpen) return;
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+      const q = S.questions[S.idx];
+      if (!q) return;
+
+      if (q.type === 'MCQ' && q.options) {
+        const map = { '1': 'a', '2': 'b', '3': 'c', '4': 'd' };
+        const chosen = map[e.key];
+        if (chosen && Object.prototype.hasOwnProperty.call(q.options, chosen)) {
+          e.preventDefault();
+          Actions.pickMcq(q.id, chosen);
+          return;
+        }
+      }
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        Actions.prevQuestion();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (S.idx < S.questions.length - 1) {
+          Actions.nextQuestion(q.id);
+        } else {
+          S.finishModalOpen = true;
+          render();
+        }
+      }
+    });
+
     function escapeHtml(s) {
       return String(s || '')
         .replace(/&/g, '&amp;')
@@ -250,12 +328,44 @@
       return safe.replace(/\n/g, '<br>');
     }
 
-    function renderCodeBlock(code) {
-      if (!code || !String(code).trim()) return '';
-      const formatted = escapeHtml(code)
+    function highlightSql(rawCode) {
+      const tokens = [];
+      const stash = (cls, match) => {
+        const idx = tokens.length;
+        tokens.push(`<span class="${cls}">${escapeHtml(match)}</span>`);
+        return `@@SQLTOK_${idx}@@`;
+      };
+
+      let working = String(rawCode || '')
+        .replace(/--[^\n]*/g, m => stash('sql-cmt', m))
+        .replace(/'(?:''|[^'])*'/g, m => stash('sql-str', m))
+        .replace(/\b\d+(?:\.\d+)?\b/g, m => stash('sql-num', m));
+
+      const keywords = [
+        'WITH RECURSIVE', 'FULL OUTER JOIN', 'ROLLBACK TO SAVEPOINT', 'CREATE MATERIALIZED VIEW',
+        'REFRESH MATERIALIZED VIEW', 'DROP CONSTRAINT', 'ADD COLUMN', 'CREATE VIEW', 'DROP VIEW',
+        'CREATE INDEX', 'INSERT INTO', 'PRIMARY KEY', 'FOREIGN KEY', 'UNION ALL', 'GROUP BY',
+        'ORDER BY', 'PARTITION BY', 'IS NOT NULL', 'IS NULL', 'NOT NULL',
+        'SELECT', 'DISTINCT', 'FROM', 'WHERE', 'HAVING', 'JOIN', 'LEFT', 'RIGHT', 'INNER',
+        'CROSS', 'USING', 'ON', 'WITH', 'AS', 'OVER', 'AND', 'OR', 'NOT', 'IN', 'NULL',
+        'BEGIN', 'COMMIT', 'SAVEPOINT', 'RETURNING', 'LIMIT', 'OFFSET', 'CASE', 'WHEN', 'THEN',
+        'ELSE', 'END', 'DELETE', 'UPDATE', 'VALUES', 'REFERENCES', 'CHECK', 'UNIQUE', 'DEFAULT'
+      ].sort((a, b) => b.length - a.length);
+
+      const kwRegex = new RegExp(`\\b(${keywords.map(k => k.replace(/\s+/g, '\\s+')).join('|')})\\b`, 'gi');
+      working = working.replace(kwRegex, m => stash('sql-kw', m));
+
+      let html = escapeHtml(working)
         .replace(/\(1\)/g, '<span class="inline-flex items-center justify-center px-2 py-0.5 rounded bg-[#4f46e5] text-white font-bold text-xs mx-0.5 align-middle">(1)</span>')
         .replace(/\(2\)/g, '<span class="inline-flex items-center justify-center px-2 py-0.5 rounded bg-[#4f46e5] text-white font-bold text-xs mx-0.5 align-middle">(2)</span>');
-      return `<pre class="mt-3 p-3.5 sm:p-4 rounded-lg bg-[#14171f] text-gray-100 font-mono text-xs sm:text-[13px] overflow-x-auto leading-relaxed">${formatted}</pre>`;
+
+      html = html.replace(/@@SQLTOK_(\d+)@@/g, (_, idx) => tokens[Number(idx)] || '');
+      return html;
+    }
+
+    function renderCodeBlock(code) {
+      if (!code || !String(code).trim()) return '';
+      return `<pre class="mt-3 p-3.5 sm:p-4 rounded-xl bg-[#111520] text-gray-100 border border-[#23293d] font-mono text-xs sm:text-[13px] overflow-x-auto leading-relaxed">${highlightSql(code)}</pre>`;
     }
 
     function mobileHeader() {
@@ -334,7 +444,7 @@
     function homeLeaderboardCard() {
       const topRows = S.leaderboard.slice(0, 10);
       return `
-        <div class="rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 space-y-3">
+        <div class="rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 space-y-3 shadow-sm">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm sm:text-base font-bold">${tr('navLeaderboard')}</h2>
             <button onclick="Actions.openLeaderboard()" class="text-xs font-semibold text-[#5b5ce6] hover:underline">${tr('navLeaderboard')} →</button>
@@ -348,7 +458,8 @@
                   <th class="py-2 px-2">#</th>
                   <th class="py-2 px-2">${tr('userCol')}</th>
                   <th class="py-2 px-2">${tr('scoreCol')}</th>
-                  <th class="py-2 px-2">${tr('pctCol')}</th>
+                  <th class="py-2 px-2">${tr('timeCol')}</th>
+                  <th class="py-2 px-2">${tr('triesCol')}</th>
                 </tr></thead>
                 <tbody class="divide-y divide-[#e5e7eb] dark:divide-[#1e2333]">
                   ${topRows.map((row, i) => {
@@ -356,8 +467,9 @@
                     return `<tr>
                       <td class="py-2 px-2">${medalBadge(i + 1)}</td>
                       <td class="py-2 px-2 font-semibold">${escapeHtml(row.student_name)}</td>
-                      <td class="py-2 px-2 font-mono font-bold whitespace-nowrap ${pal.text}">${fmtScore(row.best_score)} / 40 ${tr('ptsUnit')}</td>
-                      <td class="py-2 px-2 font-mono ${pal.text}">${row.best_percentage}%</td>
+                      <td class="py-2 px-2 font-mono font-bold whitespace-nowrap ${pal.text}">${fmtScore(row.best_score)} / 40 (${row.best_percentage}%)</td>
+                      <td class="py-2 px-2 font-mono opacity-80 whitespace-nowrap">${fmtDuration(row.duration_seconds)}</td>
+                      <td class="py-2 px-2 font-mono opacity-75">${row.attempts_count || 1}</td>
                     </tr>`;
                   }).join('')}
                 </tbody>
@@ -373,7 +485,7 @@
       const hasName = Boolean(String(S.studentName || '').trim());
       return `
         <div class="max-w-4xl space-y-4">
-          <div class="rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-6 space-y-4">
+          <div class="rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-6 space-y-4 shadow-sm">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <h1 class="text-lg sm:text-xl font-bold">${tr('examTitle')}</h1>
               <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-rose-600 text-white">${tr('badge')}</span>
@@ -408,8 +520,8 @@
           </div>
 
           ${lr ? `
-            <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-4 flex items-center justify-between text-xs">
-              <div><span class="font-bold">${escapeHtml(lr.student_name)}:</span> ${fmtScore(lr.score)}/40 (${lr.percentage}%)</div>
+            <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-4 flex items-center justify-between text-xs shadow-sm">
+              <div><span class="font-bold">${escapeHtml(lr.student_name)}:</span> ${fmtScore(lr.score)}/40 (${lr.percentage}%) · ${lr.status || 'COMPLETED'}</div>
               <button onclick="S.lastResult=null; render();" class="opacity-70 hover:opacity-100">✕</button>
             </div>
           ` : ''}
@@ -419,14 +531,68 @@
       `;
     }
 
+    function finishConfirmModal() {
+      if (!S.finishModalOpen) return '';
+      const total = S.questions.length;
+      const done = answeredCount();
+      const left = Math.max(0, total - done);
+      const elapsed = Math.max(0, S.durationSeconds - S.secondsLeft);
+
+      return `
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65">
+          <div class="w-full max-w-md rounded-2xl border border-[#e5e7eb] dark:border-[#252b3d] bg-white dark:bg-[#121622] p-5 sm:p-6 space-y-4 shadow-2xl">
+            <div class="space-y-1">
+              <h3 class="text-base sm:text-lg font-bold">${tr('confirmFinishTitle')}</h3>
+              <p class="text-xs opacity-70">${tr('confirmFinishSub')}</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-[#f9fafb] dark:bg-[#0d1018] p-3">
+                <div class="opacity-65 mb-1">${tr('answeredLabel')}</div>
+                <div class="font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400">${done}/${total}</div>
+              </div>
+              <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-[#f9fafb] dark:bg-[#0d1018] p-3">
+                <div class="opacity-65 mb-1">${tr('unansweredLabel')}</div>
+                <div class="font-mono font-bold text-sm text-rose-600 dark:text-rose-400">${left}</div>
+              </div>
+              <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-[#f9fafb] dark:bg-[#0d1018] p-3">
+                <div class="opacity-65 mb-1">${tr('elapsedLabel')}</div>
+                <div class="font-mono font-bold text-sm">${formatTime(elapsed)}</div>
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                onclick="S.finishModalOpen=false; render();"
+                class="px-4 py-2 rounded-lg text-xs font-semibold border border-[#d1d5db] dark:border-[#2a3146] hover:bg-gray-100 dark:hover:bg-white/5"
+              >
+                ${tr('cancel')}
+              </button>
+              <button
+                type="button"
+                onclick="Actions.finishExam();"
+                class="px-4 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white"
+              >
+                ${tr('confirmFinishBtn')}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function examView() {
       const q = S.questions[S.idx] || {};
       const tMeta = questionTypeMeta(q.type);
       const ans = S.answers[q.id];
-      const saved = Boolean(S.savedMap[q.id] && isAnswered(q));
+      const saved = Boolean((S.savedMap[q.id] || isAnswered(q)) && isAnswered(q));
       const vCount = S.attempt?.violations_count || 0;
       const isLastQuestion = S.idx >= S.questions.length - 1;
       const hasPrev = S.idx > 0;
+      const doneCnt = answeredCount();
+      const totalCnt = S.questions.length;
+      const progPct = totalCnt ? Math.round((doneCnt / totalCnt) * 100) : 0;
 
       return `
         <div class="max-w-4xl mx-auto space-y-4">
@@ -439,18 +605,40 @@
             <div class="flex items-center gap-2 flex-wrap">
               <span id="exam-timer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-[#d8dee9] dark:border-[#252b3d] bg-white dark:bg-[#121622] font-mono text-xs font-semibold">${formatTime(S.secondsLeft)}</span>
               <span class="px-2.5 py-1 rounded-md bg-[#eef2f6] dark:bg-[#181d2b] font-semibold">${escapeHtml(S.attempt?.student_name || '')}</span>
-              <button onclick="Actions.finishExam()" class="px-3 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white font-semibold">${tr('finishBtn')}</button>
+              <button onclick="S.finishModalOpen=true; render();" class="px-3 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white font-semibold">${tr('finishBtn')}</button>
             </div>
           </div>
 
-          <div class="flex items-center justify-between sm:justify-end gap-3 text-xs">
-            <span id="save-status-label" class="opacity-75 font-medium">${saved ? '✓ ' + tr('answerSavedAt') : tr('noAnswerYet')}</span>
-            <select onchange="S.idx=Number(this.value); render();" class="px-3 py-1.5 rounded-md border border-[#d1d5db] dark:border-[#2a3146] bg-white dark:bg-[#121622] font-mono font-semibold">
-              ${S.questions.map((item, i) => `<option value="${i}" ${i === S.idx ? 'selected' : ''}>${item.number}</option>`).join('')}
-            </select>
+          <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-3.5 space-y-2.5 shadow-sm">
+            <div class="flex items-center justify-between gap-3 text-xs">
+              <div class="font-medium opacity-80">${tr('answeredProgress')}: <span class="font-mono font-bold">${doneCnt}/${totalCnt}</span> (${progPct}%)</div>
+              <div class="flex items-center gap-2">
+                <span id="save-status-label" class="opacity-75 font-medium">${saved ? '✓ ' + tr('answerSavedAt') : tr('noAnswerYet')}</span>
+                <select onchange="S.idx=Number(this.value); render();" class="px-2.5 py-1 rounded-md border border-[#d1d5db] dark:border-[#2a3146] bg-white dark:bg-[#0d1018] font-mono font-semibold">
+                  ${S.questions.map((item, i) => `<option value="${i}" ${i === S.idx ? 'selected' : ''}>#${item.number}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="w-full h-1.5 rounded-full bg-gray-200 dark:bg-[#1f2538] overflow-hidden">
+              <div class="h-full bg-[#5b5ce6] transition-all" style="width:${progPct}%"></div>
+            </div>
+
+            <div class="flex flex-wrap gap-1 pt-0.5">
+              ${S.questions.map((item, i) => {
+                const isCurrent = i === S.idx;
+                const hasAns = isAnswered(item);
+                const cls = isCurrent
+                  ? 'bg-[#5b5ce6] text-white border-[#5b5ce6] font-bold'
+                  : hasAns
+                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 font-semibold'
+                    : 'bg-[#f9fafb] dark:bg-[#0d1018] text-gray-600 dark:text-slate-400 border-[#e5e7eb] dark:border-[#232838] hover:border-[#5b5ce6]';
+                return `<button type="button" onclick="S.idx=${i}; render();" class="w-7 h-7 rounded text-[11px] font-mono border transition ${cls}">${item.number}</button>`;
+              }).join('')}
+            </div>
           </div>
 
-          <div class="rounded-lg border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-4 sm:p-5 shadow-sm">
+          <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-4 sm:p-5 shadow-sm">
             <div class="text-sm sm:text-[15px] font-bold leading-snug mb-2.5">${renderTextWithBreaks(q.text || '')}</div>
             <div class="flex items-center gap-2 text-xs">
               <span class="px-2 py-0.5 rounded border font-semibold ${tMeta.badgeClass}">${tMeta.label}</span>
@@ -458,14 +646,14 @@
             ${renderCodeBlock(q.code)}
           </div>
 
-          <div class="rounded-lg border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-4 sm:p-5 space-y-4 shadow-sm">
+          <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-4 sm:p-5 space-y-4 shadow-sm">
             ${q.type === 'MCQ' ? `
               <div class="text-xs font-semibold opacity-85">${tr('selectOne')}</div>
               <div class="space-y-2.5">
-                ${Object.entries(q.options || {}).map(([k, val]) => {
+                ${Object.entries(q.options || {}).map(([k, val], idxOpt) => {
                   const selected = ans === k;
                   return `
-                    <button type="button" onclick="Actions.pickMcq(${q.id}, '${k}')" class="w-full text-left px-3.5 sm:px-4 py-3 rounded-md border text-xs sm:text-sm transition flex items-center gap-3 ${
+                    <button type="button" onclick="Actions.pickMcq(${q.id}, '${k}')" class="w-full text-left px-3.5 sm:px-4 py-3 rounded-lg border text-xs sm:text-sm transition flex items-center gap-3 ${
                       selected
                         ? 'border-[#3b5bdb] bg-[#edf2ff] dark:bg-[#5b5ce6]/20 font-medium'
                         : 'border-[#e5e7eb] dark:border-[#252b3d] bg-[#fafbfc] dark:bg-[#0d1018] hover:bg-gray-100 dark:hover:bg-white/5'
@@ -473,6 +661,7 @@
                       <span class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${selected ? 'border-[#3b5bdb]' : 'border-gray-400'}">
                         ${selected ? '<span class="w-2 h-2 rounded-full bg-[#3b5bdb]"></span>' : ''}
                       </span>
+                      <span class="px-1.5 py-0.5 rounded bg-gray-200/80 dark:bg-white/10 font-mono text-[11px] opacity-80">${idxOpt + 1}</span>
                       <span class="font-mono uppercase text-xs opacity-70">${k})</span>
                       <span>${renderTextWithBreaks(val)}</span>
                     </button>
@@ -484,7 +673,7 @@
             ${q.type === 'SHORT_ANSWER' || q.type === 'TEXT' ? `
               <div class="space-y-2">
                 <label class="block text-xs font-semibold opacity-85">${tr('enterYourAnswer')}</label>
-                <input type="text" value="${escapeHtml(ans || '')}" oninput="Actions.autoSaveText(${q.id}, this.value)" placeholder="${tr('typeAnswerPh')}" class="w-full px-3.5 py-2.5 rounded-md bg-white dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-xs sm:text-sm font-mono focus:outline-none focus:border-[#3b5bdb]" />
+                <input type="text" value="${escapeHtml(ans || '')}" oninput="Actions.autoSaveText(${q.id}, this.value)" placeholder="${tr('typeAnswerPh')}" class="w-full px-3.5 py-2.5 rounded-lg bg-white dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-xs sm:text-sm font-mono focus:outline-none focus:border-[#3b5bdb]" />
               </div>
             ` : ''}
 
@@ -493,11 +682,11 @@
                 <div class="text-xs font-semibold opacity-85">${tr('fillInBlanks')}</div>
                 <div>
                   <label class="block text-xs font-medium mb-1">${tr('blank1')}</label>
-                  <input type="text" value="${escapeHtml((ans && ans.b1) || '')}" oninput="Actions.autoSaveBlank(${q.id}, 'b1', this.value)" placeholder="${tr('blank1Ph')}" class="w-full px-3.5 py-2 rounded-md bg-white dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-xs sm:text-sm font-mono focus:outline-none focus:border-[#3b5bdb]" />
+                  <input type="text" value="${escapeHtml((ans && ans.b1) || '')}" oninput="Actions.autoSaveBlank(${q.id}, 'b1', this.value)" placeholder="${tr('blank1Ph')}" class="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-xs sm:text-sm font-mono focus:outline-none focus:border-[#3b5bdb]" />
                 </div>
                 <div>
                   <label class="block text-xs font-medium mb-1">${tr('blank2')}</label>
-                  <input type="text" value="${escapeHtml((ans && ans.b2) || '')}" oninput="Actions.autoSaveBlank(${q.id}, 'b2', this.value)" placeholder="${tr('blank2Ph')}" class="w-full px-3.5 py-2 rounded-md bg-white dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-xs sm:text-sm font-mono focus:outline-none focus:border-[#3b5bdb]" />
+                  <input type="text" value="${escapeHtml((ans && ans.b2) || '')}" oninput="Actions.autoSaveBlank(${q.id}, 'b2', this.value)" placeholder="${tr('blank2Ph')}" class="w-full px-3.5 py-2 rounded-lg bg-white dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-xs sm:text-sm font-mono focus:outline-none focus:border-[#3b5bdb]" />
                 </div>
               </div>
             ` : ''}
@@ -507,7 +696,7 @@
                 type="button"
                 onclick="Actions.prevQuestion()"
                 ${hasPrev ? '' : 'disabled'}
-                class="sm:w-36 py-2.5 px-4 rounded-md text-xs sm:text-sm font-semibold border border-[#d1d5db] dark:border-[#2a3146] transition ${
+                class="sm:w-36 py-2.5 px-4 rounded-lg text-xs sm:text-sm font-semibold border border-[#d1d5db] dark:border-[#2a3146] transition ${
                   hasPrev
                     ? 'bg-white dark:bg-[#181d2b] hover:bg-gray-100 dark:hover:bg-white/10'
                     : 'opacity-40 cursor-not-allowed'
@@ -519,8 +708,8 @@
               ${isLastQuestion ? `
                 <button
                   type="button"
-                  onclick="Actions.finishExam()"
-                  class="flex-1 py-2.5 rounded-md text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition"
+                  onclick="S.finishModalOpen=true; render();"
+                  class="flex-1 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition"
                 >
                   ${tr('finishBtn')}
                 </button>
@@ -528,7 +717,7 @@
                 <button
                   type="button"
                   onclick="Actions.nextQuestion(${q.id})"
-                  class="flex-1 py-2.5 rounded-md text-xs sm:text-sm font-semibold bg-[#2219c9] hover:bg-[#1b14a3] text-white transition"
+                  class="flex-1 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#2219c9] hover:bg-[#1b14a3] text-white transition"
                 >
                   ${q.type === 'FILL_BLANK' ? tr('saveAnsPlural') : tr('saveAns')}
                 </button>
@@ -540,20 +729,20 @@
             </div>
           </div>
         </div>
+        ${finishConfirmModal()}
       `;
     }
 
     function resultView() {
       const r = S.lastResult || {};
-      const maxS = 40;
       const sc = Number(r.score || 0);
-      const pct = Math.max(0, Math.min(100, Number(r.percentage ?? Math.round((sc / maxS) * 100))));
+      const pct = Math.max(0, Math.min(100, Number(r.percentage ?? Math.round((sc / 40) * 100))));
       const pal = scorePalette(pct);
 
       return `
-        <div class="max-w-xl mx-auto rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-8 space-y-6 text-center">
+        <div class="max-w-xl mx-auto rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-8 space-y-6 text-center shadow-sm">
           <h2 class="text-xl sm:text-2xl font-bold">${escapeHtml(r.title || tr('examTitle'))}</h2>
-          <div class="text-xs opacity-70">${escapeHtml(r.student_name || '')}</div>
+          <div class="text-xs opacity-70">${escapeHtml(r.student_name || '')} · ${escapeHtml(r.status || 'COMPLETED')}</div>
 
           <div class="rounded-xl border border-[#e5e7eb] dark:border-[#1e2433] bg-[#f9fafb] dark:bg-[#0b0e16] px-4 sm:px-6 py-7 space-y-3">
             <div class="text-xs font-medium opacity-65">${tr('yourScore')}</div>
@@ -577,7 +766,7 @@
         <div class="max-w-5xl space-y-4">
           <h2 class="text-xl font-bold">${tr('navResults')}</h2>
           ${S.results.length === 0 ? `<div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-6 text-sm opacity-70">${tr('noResults')}</div>` : `
-            <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] overflow-x-auto">
+            <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] overflow-x-auto shadow-sm">
               <table class="w-full text-left text-xs">
                 <thead><tr class="border-b border-[#e5e7eb] dark:border-[#232838] opacity-70">
                   <th class="py-3 px-3 sm:px-4">${tr('userCol')}</th>
@@ -608,13 +797,15 @@
         <div class="max-w-5xl space-y-4">
           <h2 class="text-xl font-bold">${tr('navLeaderboard')}</h2>
           ${S.leaderboard.length === 0 ? `<div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-6 text-sm opacity-70">${tr('noResults')}</div>` : `
-            <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] overflow-x-auto">
+            <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] overflow-x-auto shadow-sm">
               <table class="w-full text-left text-xs">
                 <thead><tr class="border-b border-[#e5e7eb] dark:border-[#232838] opacity-70">
                   <th class="py-3 px-3 sm:px-4">#</th>
                   <th class="py-3 px-3 sm:px-4">${tr('userCol')}</th>
                   <th class="py-3 px-3 sm:px-4">${tr('scoreCol')}</th>
                   <th class="py-3 px-3 sm:px-4">${tr('pctCol')}</th>
+                  <th class="py-3 px-3 sm:px-4">${tr('timeCol')}</th>
+                  <th class="py-3 px-3 sm:px-4">${tr('triesCol')}</th>
                 </tr></thead>
                 <tbody class="divide-y divide-[#e5e7eb] dark:divide-[#1e2333]">
                   ${S.leaderboard.map((row, i) => {
@@ -624,6 +815,8 @@
                       <td class="py-3 px-3 sm:px-4 font-semibold">${escapeHtml(row.student_name)}</td>
                       <td class="py-3 px-3 sm:px-4 font-mono font-bold whitespace-nowrap ${pal.text}">${fmtScore(row.best_score)} / 40 ${tr('ptsUnit')}</td>
                       <td class="py-3 px-3 sm:px-4 font-mono ${pal.text}">${row.best_percentage}%</td>
+                      <td class="py-3 px-3 sm:px-4 font-mono opacity-80 whitespace-nowrap">${fmtDuration(row.duration_seconds)}</td>
+                      <td class="py-3 px-3 sm:px-4 font-mono opacity-75">${row.attempts_count || 1}</td>
                     </tr>`;
                   }).join('')}
                 </tbody>
@@ -648,32 +841,42 @@
             </button>
           </div>
 
-          <form onsubmit="Actions.addAdminEntry(event)" class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-4 flex flex-col sm:flex-row gap-3 text-xs">
+          <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-4 space-y-3 text-xs shadow-sm">
             <input
-              type="text"
-              required
-              value="${escapeHtml(S.adminForm.studentName)}"
-              oninput="S.adminForm.studentName=this.value"
-              placeholder="Имя участника"
-              class="flex-1 px-3 py-2 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d]"
+              type="password"
+              value="${escapeHtml(S.adminSecret)}"
+              oninput="Actions.onAdminSecretInput(this.value)"
+              placeholder="${tr('adminSecretPh')}"
+              class="w-full px-3 py-2 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] font-mono"
             />
-            <input
-              type="number"
-              step="0.5"
-              min="0"
-              max="40"
-              required
-              value="${escapeHtml(S.adminForm.score)}"
-              oninput="S.adminForm.score=this.value"
-              placeholder="Балл (0–40)"
-              class="w-full sm:w-32 px-3 py-2 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] font-mono"
-            />
-            <button type="submit" class="px-4 py-2 rounded-lg font-semibold bg-[#5b5ce6] text-white shrink-0">
-              ${tr('addEntryBtn')}
-            </button>
-          </form>
 
-          <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] overflow-x-auto">
+            <form onsubmit="Actions.addAdminEntry(event)" class="flex flex-col sm:flex-row gap-3">
+              <input
+                type="text"
+                required
+                value="${escapeHtml(S.adminForm.studentName)}"
+                oninput="S.adminForm.studentName=this.value"
+                placeholder="Имя участника"
+                class="flex-1 px-3 py-2 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d]"
+              />
+              <input
+                type="number"
+                step="0.5"
+                min="0"
+                max="40"
+                required
+                value="${escapeHtml(S.adminForm.score)}"
+                oninput="S.adminForm.score=this.value"
+                placeholder="Балл (0–40)"
+                class="w-full sm:w-32 px-3 py-2 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] font-mono"
+              />
+              <button type="submit" class="px-4 py-2 rounded-lg font-semibold bg-[#5b5ce6] text-white shrink-0">
+                ${tr('addEntryBtn')}
+              </button>
+            </form>
+          </div>
+
+          <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] overflow-x-auto shadow-sm">
             <table class="w-full text-left text-xs">
               <thead><tr class="border-b border-[#e5e7eb] dark:border-[#232838] opacity-70">
                 <th class="py-3 px-3 sm:px-4">ID</th>
@@ -704,7 +907,7 @@
     function feedbackView() {
       const f = S.feedbackForm;
       return `
-        <div class="max-w-2xl rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-6 space-y-4">
+        <div class="max-w-2xl rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-6 space-y-4 shadow-sm">
           <div><h2 class="text-xl font-bold">${tr('feedbackTitle')}</h2><p class="text-xs opacity-70">${tr('feedbackSub')}</p></div>
           <form onsubmit="Actions.submitFeedback(event)" class="space-y-4 text-xs">
             <div>
@@ -760,7 +963,10 @@
       setLang(l) { S.lang = l; localStorage.setItem('qc_lang', l); render(); },
       toggleTheme() { S.theme = S.theme === 'dark' ? 'light' : 'dark'; applyTheme(); render(); },
       async go(v) {
-        if (S.view === 'exam' && v !== 'exam') stopTimer();
+        if (S.view === 'exam' && v !== 'exam') {
+          stopTimer();
+          S.finishModalOpen = false;
+        }
         S.view = v;
         if (v === 'home') await refreshPublicTables();
         render();
@@ -775,6 +981,11 @@
         if (wasOwner !== isOwner() || hadName !== nowHasName || (S.view === 'admin' && !isOwner())) {
           render();
         }
+      },
+
+      onAdminSecretInput(val) {
+        S.adminSecret = val;
+        sessionStorage.setItem('qc_admin_secret', val);
       },
 
       async startExam() {
@@ -795,6 +1006,7 @@
           S.idx = 0;
           S.answers = {};
           S.savedMap = {};
+          S.finishModalOpen = false;
           S.view = 'exam';
           startTimer(Number(startData.durationSeconds || 120 * 60));
           if (window.innerWidth >= 768 && document.documentElement.requestFullscreen) {
@@ -850,6 +1062,7 @@
       async finishExam() {
         if (!S.attempt) return;
         stopTimer();
+        S.finishModalOpen = false;
         try {
           const d = await api(`/api/attempts/${S.attempt.id}/finish`, 'POST', { answers: S.answers });
           try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
@@ -905,7 +1118,7 @@
         if (!isOwner()) return;
         try {
           await api('/api/admin/entries', 'POST', {
-            adminName: S.studentName,
+            adminSecret: S.adminSecret,
             studentName: S.adminForm.studentName,
             score: Number(S.adminForm.score)
           });
@@ -921,7 +1134,7 @@
       async deleteAttempt(id) {
         if (!isOwner()) return;
         try {
-          await api(`/api/admin/attempts/${id}?adminName=${encodeURIComponent(S.studentName)}`, 'DELETE');
+          await api(`/api/admin/attempts/${id}?adminSecret=${encodeURIComponent(S.adminSecret)}`, 'DELETE');
           await refreshPublicTables();
           toast('Удалено', 'success');
           render();
@@ -933,7 +1146,7 @@
       async clearAllEntries() {
         if (!isOwner()) return;
         try {
-          await api('/api/admin/clear-leaderboard', 'POST', { adminName: S.studentName });
+          await api('/api/admin/clear-leaderboard', 'POST', { adminSecret: S.adminSecret });
           S.results = [];
           S.leaderboard = [];
           toast('Таблица очищена', 'success');

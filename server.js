@@ -231,7 +231,6 @@ function buildQuestionBank() {
     bank.push({ id: nextId++, type: 'FILL_BLANK', text, options: null, answer: { b1, b2 }, code });
   };
 
-  // --- MCQ (34 задачи с проверенной математикой и SQL-логикой) ---
   const mcqs = [
     {
       q: 'How many rows does this query return?',
@@ -258,7 +257,6 @@ function buildQuestionBank() {
     },
     {
       q: 'How many rows does this query return?',
-      // Anna: 80 + 25 = 105 (> 100), Boris: 50 + 45 = 95, Dana: 120 (> 100) -> 2 строки
       opts: { a: '2', b: '1', c: '3', d: '4' },
       ans: 'a',
       code:
@@ -277,7 +275,6 @@ function buildQuestionBank() {
     },
     {
       q: 'How many rows does this query return?',
-      // id=1 -> 2 заказа; id=2 -> 1 заказ; id=3 -> 0 заказов (LEFT JOIN оставит 1 строку с NULL); заказ с customer_id=99 не в users -> итого 4 строки
       opts: { a: '4', b: '3', c: '2', d: '6' },
       ans: 'a',
       code:
@@ -300,7 +297,7 @@ function buildQuestionBank() {
         "WHERE o.status = 'PAID';"
     },
     {
-      q: 'What value does `total_out` have for `dept = \'IT\'`?',
+      q: "What value does `total_out` have for `dept = 'IT'`?",
       opts: { a: '150', b: '200', c: 'NULL', d: '50' },
       ans: 'a',
       code:
@@ -310,7 +307,7 @@ function buildQuestionBank() {
         'IT   |    100\n' +
         'IT   |     50\n' +
         'HR   |    200\n\n' +
-        "SELECT dept, SUM(amount) OVER (PARTITION BY dept) AS total_out\n" +
+        'SELECT dept, SUM(amount) OVER (PARTITION BY dept) AS total_out\n' +
         'FROM tx\n' +
         "WHERE dept = 'IT'\n" +
         'LIMIT 1;'
@@ -345,7 +342,6 @@ function buildQuestionBank() {
     },
     {
       q: 'What does `AVG(val)` return on this table?',
-      // (10 + 20) / 2 = 15 (NULL игнорируется агрегатом AVG)
       opts: { a: '15', b: '10', c: 'NULL', d: '20' },
       ans: 'a',
       code:
@@ -401,7 +397,6 @@ function buildQuestionBank() {
     },
     {
       q: 'What is the maximum `rnk` value produced on these salaries using `RANK()`?',
-      // [500 -> 1, 500 -> 1, 300 -> 3, 100 -> 4] -> максимум 4
       opts: { a: '4', b: '3', c: '2', d: '1' },
       ans: 'a',
       code:
@@ -412,7 +407,6 @@ function buildQuestionBank() {
     },
     {
       q: 'What is the maximum `drnk` value produced on `[500, 500, 300, 100]` using `DENSE_RANK()`?',
-      // [500 -> 1, 500 -> 1, 300 -> 2, 100 -> 3] -> максимум 3
       opts: { a: '3', b: '4', c: '2', d: '1' },
       ans: 'a',
       code:
@@ -423,7 +417,6 @@ function buildQuestionBank() {
     },
     {
       q: 'How many rows does this recursive CTE return?',
-      // n=1 -> n=2 -> n=3 -> остановка (3 строки)
       opts: { a: '3', b: '4', c: '2', d: 'Infinite loop' },
       ans: 'a',
       code:
@@ -566,11 +559,9 @@ function buildQuestionBank() {
     }
   ];
 
-  // --- SHORT ANSWER (14 задач) ---
   const shorts = [
     {
       q: 'How many rows does this query return?',
-      // A: 10+15=25 (>=15), B: 5 (<15), C: 40 (>=15) -> 2 строки
       ans: '2',
       code:
         'Table items:\n' +
@@ -644,7 +635,6 @@ function buildQuestionBank() {
     }
   ];
 
-  // --- FILL IN THE BLANK (18 задач с проверенным порядком (1) и (2)) ---
   const blanks = [
     {
       q: 'Complete the query to list customers who have placed zero orders:',
@@ -754,7 +744,6 @@ function buildQuestionBank() {
     },
     {
       q: 'Complete the `FULL OUTER JOIN` query using `COALESCE` to merge keys:',
-      // В коде сначала стоит (1) COALESCE(...), а ниже (2) FULL OUTER JOIN
       b1: 'COALESCE',
       b2: 'FULL OUTER JOIN',
       code:
@@ -833,7 +822,6 @@ const MCQ_POOL = QUESTION_BANK.filter(q => q.type === 'MCQ');
 const SHORT_POOL = QUESTION_BANK.filter(q => q.type === 'SHORT_ANSWER');
 const BLANK_POOL = QUESTION_BANK.filter(q => q.type === 'FILL_BLANK');
 
-// Хранилище билетов в памяти: attemptId -> { questions, createdAt }
 const activeAttemptQuestionMaps = new Map();
 
 function shuffleArray(arr) {
@@ -1115,6 +1103,9 @@ app.post('/api/attempts/:id/finish', (req, res) => {
 
   const finishedAt = nowIso();
   const elapsedSec = computeElapsedSeconds(att.started_at, finishedAt);
+
+  const cachedEntry = activeAttemptQuestionMaps.get(id);
+  let qSet = Array.isArray(cachedEntry) ? cachedEntry : cachedEntry?.questions;
   activeAttemptQuestionMaps.delete(id);
 
   if (elapsedSec > EXAM_DURATION_SECONDS + FINISH_GRACE_SECONDS) {
@@ -1139,8 +1130,6 @@ app.post('/api/attempts/:id/finish', (req, res) => {
     });
   }
 
-  const cachedEntry = activeAttemptQuestionMaps.get(id);
-  let qSet = Array.isArray(cachedEntry) ? cachedEntry : cachedEntry?.questions;
   if (!qSet) {
     let ids = [];
     try {
