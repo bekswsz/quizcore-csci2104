@@ -19,6 +19,18 @@
     .sql-str { color: #86efac; }
     .sql-num { color: #fde047; }
     .sql-cmt { color: #64748b; font-style: italic; }
+
+    #yt-bg-video iframe {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100vw;
+      height: 56.25vw;
+      min-width: 177.78vh;
+      min-height: 100vh;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="min-h-screen">
@@ -28,6 +40,7 @@
 
   <script>
     const OWNER_NAME = 'bekswsz67';
+    const YT_667_VIDEO_ID = '_BcHd1FvXdE';
 
     const DICT = {
       RU: {
@@ -52,7 +65,8 @@
         confirmFinishSub: 'Проверьте прогресс перед отправкой работы.',
         answeredLabel: 'Отвечено', unansweredLabel: 'Без ответа', elapsedLabel: 'Прошло времени',
         confirmFinishBtn: 'Да, завершить', answeredProgress: 'Заполнено',
-        soundOn: '667 Шиза: ВКЛ', soundOff: '667 Шиза: ВЫКЛ', soundBlockedHint: 'Нажмите кнопку звука, если браузер заблокировал автозапуск.'
+        soundOn: '667 Шиза: ЗВУК ВКЛ', soundOff: '667 Шиза: ВКЛЮЧИТЬ ЗВУК',
+        soundBlockedHint: 'Браузер мог приглушить автозвук — нажмите кнопку выше, чтобы включить звук 667.'
       },
       EN: {
         brand: 'QuizCore', examTitle: 'Datebase Final', badge: 'Final exam',
@@ -76,7 +90,8 @@
         confirmFinishSub: 'Review your progress before finishing.',
         answeredLabel: 'Answered', unansweredLabel: 'Unanswered', elapsedLabel: 'Elapsed time',
         confirmFinishBtn: 'Yes, finish', answeredProgress: 'Answered',
-        soundOn: '667 Schizo: ON', soundOff: '667 Schizo: OFF', soundBlockedHint: 'Tap the sound button if autoplay was blocked by browser.'
+        soundOn: '667 Shiza: AUDIO ON', soundOff: '667 Shiza: UNMUTE AUDIO',
+        soundBlockedHint: 'Browser may have muted autoplay — tap above to unmute 667.'
       },
       KZ: {
         brand: 'QuizCore', examTitle: 'Datebase Final', badge: 'Final exam',
@@ -100,188 +115,130 @@
         confirmFinishSub: 'Жұмысты жібермес бұрын нәтижені тексеріңіз.',
         answeredLabel: 'Жауап берілді', unansweredLabel: 'Жауапсыз', elapsedLabel: 'Өткен уақыт',
         confirmFinishBtn: 'Иә, аяқтау', answeredProgress: 'Белгіленді',
-        soundOn: '667 Шиза: ҚОСУЛЫ', soundOff: '667 Шиза: ӨШІРУЛІ', soundBlockedHint: 'Автоойнату бұғатталса, дыбыс түймесін басыңыз.'
+        soundOn: '667 Шиза: ДЫБЫС ҚОСУЛЫ', soundOff: '667 Шиза: ДЫБЫСТЫ ҚОСУ',
+        soundBlockedHint: 'Браузер автодыбысты бұғаттауы мүмкін — 667 дыбысын қосу үшін басыңыз.'
       }
     };
 
-    // --- 667 ШИЗА АГРЕССИВНЫЙ СИНТ/БОВАНК-БИТ НА WEB AUDIO API ---
-    const SchizoAudio = {
-      ctx: null,
-      timerId: null,
-      step: 0,
-      playing: false,
-      blocked: false,
+    // --- YOUTUBE BACKGROUND PLAYER ДЛЯ ЭКРАНА РЕЗУЛЬТАТА ---
+    const YtResultBg = {
+      apiReady: false,
+      player: null,
+      active: false,
+      muted: false,
+      pendingStart: false,
 
-      ensureContext() {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return null;
-        if (!this.ctx) {
-          this.ctx = new AudioCtx();
+      ensureApi() {
+        if (window.YT && window.YT.Player) {
+          this.apiReady = true;
+          return;
         }
-        if (this.ctx.state === 'suspended') {
-          return this.ctx.resume().then(() => this.ctx).catch(() => null);
-        }
-        return Promise.resolve(this.ctx);
+        if (document.getElementById('yt-iframe-api-script')) return;
+        const tag = document.createElement('script');
+        tag.id = 'yt-iframe-api-script';
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
       },
 
-      makeDistortionCurve(amount = 140) {
-        const samples = 256;
-        const curve = new Float32Array(samples);
-        const deg = Math.PI / 180;
-        for (let i = 0; i < samples; ++i) {
-          const x = (i * 2) / samples - 1;
-          curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
-        }
-        return curve;
-      },
+      mountAndPlay() {
+        this.active = true;
+        this.ensureApi();
+        const mountEl = document.getElementById('yt-bg-video');
+        if (!mountEl) return;
 
-      play808(freq, dur = 0.28, gainPeak = 0.32) {
-        if (!this.ctx || !this.playing) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const shaper = this.ctx.createWaveShaper();
-        const gain = this.ctx.createGain();
-
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(freq * 1.45, now);
-        osc.frequency.exponentialRampToValueAtTime(freq, now + 0.035);
-        osc.frequency.exponentialRampToValueAtTime(Math.max(32, freq * 0.72), now + dur);
-
-        shaper.curve = this.makeDistortionCurve(160);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-        osc.connect(shaper);
-        shaper.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + dur + 0.02);
-      },
-
-      playSchizoLead(freq, dur = 0.14, gainPeak = 0.11) {
-        if (!this.ctx || !this.playing) return;
-        const now = this.ctx.currentTime;
-        const osc1 = this.ctx.createOscillator();
-        const osc2 = this.ctx.createOscillator();
-        const filter = this.ctx.createBiquadFilter();
-        const gain = this.ctx.createGain();
-
-        osc1.type = 'square';
-        osc2.type = 'sawtooth';
-        osc1.frequency.setValueAtTime(freq, now);
-        osc2.frequency.setValueAtTime(freq * 1.012, now);
-        osc2.frequency.linearRampToValueAtTime(freq * 0.94, now + dur);
-
-        filter.type = 'bandpass';
-        filter.frequency.setValueAtTime(1400 + ((this.step * 170) % 1600), now);
-        filter.Q.setValueAtTime(3.2, now);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(gainPeak, now + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-        osc1.connect(filter);
-        osc2.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc1.start(now);
-        osc2.start(now);
-        osc1.stop(now + dur + 0.02);
-        osc2.stop(now + dur + 0.02);
-      },
-
-      playHat(open = false) {
-        if (!this.ctx || !this.playing) return;
-        const now = this.ctx.currentTime;
-        const dur = open ? 0.12 : 0.04;
-        const bufferSize = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
-        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
-
-        const noise = this.ctx.createBufferSource();
-        noise.buffer = buffer;
-
-        const hp = this.ctx.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.setValueAtTime(6800, now);
-
-        const gain = this.ctx.createGain();
-        gain.gain.setValueAtTime(open ? 0.09 : 0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-        noise.connect(hp);
-        hp.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        noise.start(now);
-        noise.stop(now + dur + 0.01);
-      },
-
-      tick() {
-        if (!this.playing) return;
-        const s = this.step % 16;
-        const bar = Math.floor(this.step / 16) % 4;
-
-        const bassPattern = [55, 0, 55, 65.41, 0, 55, 73.42, 0, 51.91, 0, 51.91, 61.74, 0, 77.78, 65.41, 55];
-        const leadNotes = [440, 622.25, 880, 587.33, 932.33, 466.16, 783.99, 1046.5];
-
-        const bFreq = bassPattern[s];
-        if (bFreq > 0) {
-          this.play808(bFreq, s % 4 === 0 ? 0.34 : 0.2, 0.28);
-        }
-
-        this.playHat(s === 6 || s === 14);
-
-        if (s % 2 === 0 || (bar === 3 && s >= 10)) {
-          const lFreq = leadNotes[(s + bar * 3) % leadNotes.length];
-          this.playSchizoLead(lFreq, s % 4 === 2 ? 0.18 : 0.1, 0.095);
-        }
-
-        this.step += 1;
-      },
-
-      async start() {
-        this.stop();
-        this.playing = true;
-        this.blocked = false;
-        this.step = 0;
-
-        const ctx = await this.ensureContext();
-        if (!ctx || ctx.state !== 'running') {
-          this.blocked = true;
-          render();
+        if (!this.apiReady || !(window.YT && window.YT.Player)) {
+          this.pendingStart = true;
           return;
         }
 
-        this.tick();
-        const stepMs = Math.round((60 / 156 / 4) * 1000);
-        this.timerId = setInterval(() => this.tick(), stepMs);
+        this.pendingStart = false;
+        if (this.player && typeof this.player.destroy === 'function') {
+          try { this.player.destroy(); } catch (_) {}
+          this.player = null;
+        }
+
+        this.player = new window.YT.Player('yt-bg-video', {
+          videoId: YT_667_VIDEO_ID,
+          playerVars: {
+            autoplay: 1,
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
+            loop: 1,
+            playlist: YT_667_VIDEO_ID,
+            modestbranding: 1,
+            playsinline: 1,
+            rel: 0,
+            iv_load_policy: 3
+          },
+          events: {
+            onReady: (ev) => {
+              if (!this.active) {
+                try { ev.target.stopVideo(); } catch (_) {}
+                return;
+              }
+              try {
+                ev.target.setVolume(85);
+                ev.target.unMute();
+                ev.target.playVideo();
+                setTimeout(() => {
+                  if (!this.active || !this.player) return;
+                  try {
+                    const isMuted = typeof this.player.isMuted === 'function' ? this.player.isMuted() : false;
+                    this.muted = Boolean(isMuted);
+                    if (!this.muted) {
+                      this.player.setVolume(85);
+                    }
+                    render();
+                  } catch (_) {}
+                }, 350);
+              } catch (_) {}
+            }
+          }
+        });
+      },
+
+      toggleMute() {
+        if (!this.player) {
+          this.mountAndPlay();
+          return;
+        }
+        try {
+          const currentlyMuted = typeof this.player.isMuted === 'function' ? this.player.isMuted() : this.muted;
+          if (currentlyMuted) {
+            this.player.unMute();
+            this.player.setVolume(85);
+            this.player.playVideo();
+            this.muted = false;
+          } else {
+            this.player.mute();
+            this.muted = true;
+          }
+        } catch (_) {
+          this.muted = !this.muted;
+        }
         render();
       },
 
-      stop() {
-        this.playing = false;
-        if (this.timerId) {
-          clearInterval(this.timerId);
-          this.timerId = null;
+      stopAndDestroy() {
+        this.active = false;
+        this.pendingStart = false;
+        if (this.player) {
+          try {
+            if (typeof this.player.stopVideo === 'function') this.player.stopVideo();
+            if (typeof this.player.destroy === 'function') this.player.destroy();
+          } catch (_) {}
+          this.player = null;
         }
-      },
+        const mountEl = document.getElementById('yt-bg-video');
+        if (mountEl) mountEl.innerHTML = '';
+      }
+    };
 
-      async toggle() {
-        if (this.playing && !this.blocked) {
-          this.stop();
-          this.blocked = false;
-          render();
-        } else {
-          await this.start();
-        }
+    window.onYouTubeIframeAPIReady = function () {
+      YtResultBg.apiReady = true;
+      if (YtResultBg.active && (YtResultBg.pendingStart || S.view === 'result')) {
+        YtResultBg.mountAndPlay();
       }
     };
 
@@ -457,7 +414,8 @@
           S.lastResult = { ...res.attempt, max_score: 40, title: tr('examTitle') };
           S.view = 'result';
           await refreshPublicTables();
-          void SchizoAudio.start();
+          render();
+          YtResultBg.mountAndPlay();
           toast('3 / 3', 'error');
         } else {
           toast(`${tr('violationsWord')}: ${res.violationsCount}/3 (${reason})`, 'error');
@@ -554,30 +512,44 @@
     }
 
     function mobileHeader() {
+      const isResult = S.view === 'result';
       return `
-        <header class="md:hidden sticky top-0 z-30 h-14 px-4 bg-white dark:bg-[#0c0e15] border-b border-[#e5e7eb] dark:border-[#1c2030] flex items-center justify-between">
+        <header class="md:hidden sticky top-0 z-30 h-14 px-4 flex items-center justify-between ${
+          isResult
+            ? 'bg-black/35 backdrop-blur-md text-white border-b border-white/15'
+            : 'bg-white dark:bg-[#0c0e15] border-b border-[#e5e7eb] dark:border-[#1c2030]'
+        }">
           <div class="flex items-center gap-2.5">
-            <button type="button" onclick="S.mobileNavOpen=!S.mobileNavOpen; render();" class="w-9 h-9 rounded-lg border border-[#e5e7eb] dark:border-[#252b3d] flex items-center justify-center text-sm font-bold">☰</button>
+            <button type="button" onclick="S.mobileNavOpen=!S.mobileNavOpen; render();" class="w-9 h-9 rounded-lg border flex items-center justify-center text-sm font-bold ${
+              isResult ? 'border-white/25 bg-white/10 text-white' : 'border-[#e5e7eb] dark:border-[#252b3d]'
+            }">☰</button>
             <button type="button" onclick="Actions.go('home')" class="font-bold text-base tracking-tight">${tr('brand')}</button>
           </div>
           <div class="flex items-center gap-1.5">
-            ${['RU', 'EN', 'KZ'].map(l => `<button type="button" onclick="Actions.setLang('${l}');" class="px-2 py-1 rounded text-[11px] font-bold ${S.lang === l ? 'bg-[#5b5ce6] text-white' : 'opacity-70'}">${l}</button>`).join('')}
-            <button type="button" onclick="Actions.toggleTheme();" class="px-2.5 py-1.5 rounded-lg border border-[#e5e7eb] dark:border-[#252b3d] text-xs">${S.theme === 'dark' ? '☀' : '☾'}</button>
+            ${['RU', 'EN', 'KZ'].map(l => `<button type="button" onclick="Actions.setLang('${l}');" class="px-2 py-1 rounded text-[11px] font-bold ${S.lang === l ? 'bg-[#5b5ce6] text-white' : 'opacity-80'}">${l}</button>`).join('')}
+            <button type="button" onclick="Actions.toggleTheme();" class="px-2.5 py-1.5 rounded-lg border text-xs ${
+              isResult ? 'border-white/25 bg-white/10 text-white' : 'border-[#e5e7eb] dark:border-[#252b3d]'
+            }">${S.theme === 'dark' ? '☀' : '☾'}</button>
           </div>
         </header>
       `;
     }
 
     function sidebar() {
+      const isResult = S.view === 'result';
       const navItem = (viewKey, label, actionFn) => {
         const active = S.view === viewKey;
         return `
           <button onclick="S.mobileNavOpen=false; ${actionFn}" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition ${
-            active
-              ? 'bg-[#6366f1]/20 text-[#4f46e5] dark:text-white border border-[#6366f1]/40'
-              : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5'
+            isResult
+              ? (active
+                  ? 'bg-white/25 text-white border border-white/35'
+                  : 'text-white/80 hover:text-white hover:bg-white/10')
+              : (active
+                  ? 'bg-[#6366f1]/20 text-[#4f46e5] dark:text-white border border-[#6366f1]/40'
+                  : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5')
           }">
-            <span class="w-2 h-2 rounded-full ${active ? 'bg-[#6366f1]' : 'bg-gray-400 dark:bg-slate-600'} shrink-0"></span>
+            <span class="w-2 h-2 rounded-full ${active ? 'bg-[#6366f1]' : (isResult ? 'bg-white/50' : 'bg-gray-400 dark:bg-slate-600')} shrink-0"></span>
             <span class="truncate">${label}</span>
           </button>
         `;
@@ -590,9 +562,13 @@
         ? 'fixed inset-y-0 left-0 z-50 w-64 translate-x-0'
         : 'hidden md:flex';
 
+      const asideThemeClass = isResult
+        ? 'bg-black/35 backdrop-blur-md text-white border-r border-white/15'
+        : 'bg-white dark:bg-[#0c0e15] border-r border-[#e5e7eb] dark:border-[#1c2030]';
+
       return `
         ${mobileOverlay}
-        <aside class="${mobileDrawerClass} md:w-60 shrink-0 bg-white dark:bg-[#0c0e15] border-r border-[#e5e7eb] dark:border-[#1c2030] flex-col justify-between min-h-screen">
+        <aside class="${mobileDrawerClass} md:w-60 shrink-0 ${asideThemeClass} flex-col justify-between min-h-screen">
           <div class="p-3.5 space-y-4">
             <div class="flex items-center justify-between">
               <button onclick="S.mobileNavOpen=false; Actions.go('home')" class="flex items-center gap-2 px-1 text-left">
@@ -610,16 +586,16 @@
             </nav>
           </div>
 
-          <div class="p-3.5 border-t border-[#e5e7eb] dark:border-[#1c2030] space-y-2.5 text-xs">
+          <div class="p-3.5 border-t ${isResult ? 'border-white/15' : 'border-[#e5e7eb] dark:border-[#1c2030]'} space-y-2.5 text-xs">
             <div>
-              <div class="text-[11px] opacity-65 mb-1">${tr('language')}</div>
-              <div class="grid grid-cols-3 gap-1 bg-gray-100 dark:bg-[#0d1018] p-1 rounded-lg border border-[#e5e7eb] dark:border-[#232838]">
-                ${['EN', 'RU', 'KZ'].map(l => `<button type="button" onclick="Actions.setLang('${l}');" class="py-1 rounded text-[11px] font-bold ${S.lang === l ? 'bg-[#5b5ce6] text-white' : 'opacity-70 hover:opacity-100'}">${l}</button>`).join('')}
+              <div class="text-[11px] opacity-75 mb-1">${tr('language')}</div>
+              <div class="grid grid-cols-3 gap-1 p-1 rounded-lg border ${isResult ? 'bg-black/25 border-white/15' : 'bg-gray-100 dark:bg-[#0d1018] border-[#e5e7eb] dark:border-[#232838]'}">
+                ${['EN', 'RU', 'KZ'].map(l => `<button type="button" onclick="Actions.setLang('${l}');" class="py-1 rounded text-[11px] font-bold ${S.lang === l ? 'bg-[#5b5ce6] text-white' : 'opacity-80 hover:opacity-100'}">${l}</button>`).join('')}
               </div>
             </div>
             <div class="flex items-center justify-between pt-1">
-              <span class="text-[11px] opacity-65">${tr('theme')}</span>
-              <button type="button" onclick="Actions.toggleTheme();" class="px-2.5 py-1 rounded-md bg-gray-100 dark:bg-[#1b2030] border border-[#d1d5db] dark:border-[#2a3146] text-[11px] font-medium">${S.theme === 'dark' ? tr('dark') : tr('light')}</button>
+              <span class="text-[11px] opacity-75">${tr('theme')}</span>
+              <button type="button" onclick="Actions.toggleTheme();" class="px-2.5 py-1 rounded-md border text-[11px] font-medium ${isResult ? 'bg-white/15 border-white/25 text-white' : 'bg-gray-100 dark:bg-[#1b2030] border-[#d1d5db] dark:border-[#2a3146]'}">${S.theme === 'dark' ? tr('dark') : tr('light')}</button>
             </div>
           </div>
         </aside>
@@ -923,41 +899,49 @@
       const sc = Number(r.score || 0);
       const pct = Math.max(0, Math.min(100, Number(r.percentage ?? Math.round((sc / 40) * 100))));
       const pal = scorePalette(pct);
-      const audioActive = SchizoAudio.playing && !SchizoAudio.blocked;
+      const audioOn = YtResultBg.active && !YtResultBg.muted;
 
       return `
-        <div class="max-w-xl mx-auto rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-8 space-y-6 text-center shadow-sm">
-          <h2 class="text-xl sm:text-2xl font-bold">${escapeHtml(r.title || tr('examTitle'))}</h2>
-          <div class="text-xs opacity-70">${escapeHtml(r.student_name || '')} · ${escapeHtml(r.status || 'COMPLETED')}</div>
+        <div class="relative min-h-[calc(100vh-4rem)] flex items-center justify-center px-2 sm:px-4">
+          <div class="w-full max-w-xl rounded-2xl border border-white/25 bg-black/45 backdrop-blur-md text-white p-5 sm:p-8 space-y-6 text-center shadow-2xl">
+            <h2 class="text-xl sm:text-2xl font-bold">${escapeHtml(r.title || tr('examTitle'))}</h2>
+            <div class="text-xs text-white/80">${escapeHtml(r.student_name || '')} · ${escapeHtml(r.status || 'COMPLETED')}</div>
 
-          <div class="rounded-xl border border-[#e5e7eb] dark:border-[#1e2433] bg-[#f9fafb] dark:bg-[#0b0e16] px-4 sm:px-6 py-7 space-y-3">
-            <div class="text-xs font-medium opacity-65">${tr('yourScore')}</div>
-            <div class="text-4xl sm:text-5xl font-bold font-mono tracking-tight ${pal.text}">${fmtScore(sc)}/40</div>
-            <div class="text-sm font-medium opacity-75">${pct}%</div>
-            <div class="max-w-md mx-auto pt-2">
-              <div class="w-full h-2.5 rounded-full bg-gray-200 dark:bg-[#232836] overflow-hidden">
-                <div class="h-full rounded-full ${pal.bar} transition-all" style="width:${pct}%"></div>
+            <div class="rounded-xl border border-white/20 bg-black/35 backdrop-blur-sm px-4 sm:px-6 py-7 space-y-3">
+              <div class="text-xs font-medium text-white/75">${tr('yourScore')}</div>
+              <div class="text-4xl sm:text-5xl font-bold font-mono tracking-tight ${pal.text}">${fmtScore(sc)}/40</div>
+              <div class="text-sm font-medium text-white/85">${pct}%</div>
+              <div class="max-w-md mx-auto pt-2">
+                <div class="w-full h-2.5 rounded-full bg-white/20 overflow-hidden">
+                  <div class="h-full rounded-full ${pal.bar} transition-all" style="width:${pct}%"></div>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="flex flex-wrap items-center justify-center gap-2.5">
-            <button
-              type="button"
-              onclick="void SchizoAudio.toggle()"
-              class="px-4 py-2.5 rounded-lg text-xs font-semibold border transition ${
-                audioActive
-                  ? 'bg-fuchsia-600 text-white border-fuchsia-500 hover:bg-fuchsia-500'
-                  : 'bg-gray-100 dark:bg-[#181d2b] border-[#d1d5db] dark:border-[#2a3146] hover:bg-gray-200 dark:hover:bg-white/10'
-              }"
-            >
-              ${audioActive ? '🔊 ' + tr('soundOn') : '🔇 ' + tr('soundOff')}
-            </button>
-            <button onclick="Actions.go('home')" class="px-5 py-2.5 rounded-lg text-xs font-semibold bg-[#5b5ce6] hover:bg-[#4b4cd6] text-white">${tr('navExam')}</button>
-          </div>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onclick="YtResultBg.toggleMute()"
+                class="px-4 py-2.5 rounded-lg text-xs font-semibold border transition backdrop-blur-sm ${
+                  audioOn
+                    ? 'bg-fuchsia-600/75 hover:bg-fuchsia-500/80 border-fuchsia-300/40 text-white'
+                    : 'bg-white/15 hover:bg-white/25 border-white/30 text-white'
+                }"
+              >
+                ${audioOn ? '🔊 ' + tr('soundOn') : '🔇 ' + tr('soundOff')}
+              </button>
+              <button
+                type="button"
+                onclick="Actions.go('home')"
+                class="px-5 py-2.5 rounded-lg text-xs font-semibold bg-[#5b5ce6]/75 hover:bg-[#4b4cd6]/85 border border-white/25 text-white backdrop-blur-sm"
+              >
+                ${tr('navExam')}
+              </button>
+            </div>
 
-          ${SchizoAudio.blocked ? `<div class="text-xs text-amber-600 dark:text-amber-300">${tr('soundBlockedHint')}</div>` : ''}
-          <div class="text-xs opacity-65">${tr('onlyFinalShown')}</div>
+            ${!audioOn ? `<div class="text-xs text-amber-200">${tr('soundBlockedHint')}</div>` : ''}
+            <div class="text-xs text-white/75">${tr('onlyFinalShown')}</div>
+          </div>
         </div>
       `;
     }
@@ -1137,11 +1121,17 @@
     function render() {
       applyTheme();
       const root = document.getElementById('app');
+
+      if (S.view !== 'result' && YtResultBg.active) {
+        YtResultBg.stopAndDestroy();
+      }
+
       if (S.view === 'exam') {
         root.innerHTML = `<main class="flex-1 p-4 sm:p-6 lg:p-8 w-full">${examView()}</main>`;
         return;
       }
 
+      const isResult = S.view === 'result';
       let content = '';
       if (S.view === 'home') content = homeView();
       else if (S.view === 'result') content = resultView();
@@ -1152,12 +1142,22 @@
       else content = homeView();
 
       root.innerHTML = `
-        <div class="flex flex-col md:flex-row min-h-screen w-full">
+        ${isResult ? `
+          <div class="fixed inset-0 z-0 overflow-hidden bg-black pointer-events-none">
+            <div id="yt-bg-video" class="w-full h-full"></div>
+            <div class="absolute inset-0 bg-black/45"></div>
+          </div>
+        ` : ''}
+        <div class="relative z-10 flex flex-col md:flex-row min-h-screen w-full">
           ${mobileHeader()}
           ${sidebar()}
           <main class="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">${content}</main>
         </div>
       `;
+
+      if (isResult && !YtResultBg.player) {
+        YtResultBg.mountAndPlay();
+      }
     }
 
     const Actions = {
@@ -1169,7 +1169,7 @@
           S.finishModalOpen = false;
         }
         if (v !== 'result') {
-          SchizoAudio.stop();
+          YtResultBg.stopAndDestroy();
         }
         S.view = v;
         if (v === 'home') await refreshPublicTables();
@@ -1199,7 +1199,7 @@
           render();
           return;
         }
-        SchizoAudio.stop();
+        YtResultBg.stopAndDestroy();
         try {
           const startData = await api('/api/attempts/start', 'POST', {
             studentName: cleanName,
@@ -1276,14 +1276,14 @@
           S.view = 'result';
           await refreshPublicTables();
           render();
-          void SchizoAudio.start();
+          YtResultBg.mountAndPlay();
         } catch (err) {
           toast(err.message, 'error');
         }
       },
 
       async openResults() {
-        SchizoAudio.stop();
+        YtResultBg.stopAndDestroy();
         try {
           const d = await api('/api/results');
           S.results = d.attempts || [];
@@ -1295,7 +1295,7 @@
       },
 
       async openLeaderboard() {
-        SchizoAudio.stop();
+        YtResultBg.stopAndDestroy();
         try {
           const d = await api('/api/leaderboard');
           S.leaderboard = d.leaderboard || [];
@@ -1307,7 +1307,7 @@
       },
 
       async openAdmin() {
-        SchizoAudio.stop();
+        YtResultBg.stopAndDestroy();
         if (!isOwner()) {
           toast('Нет прав владельца', 'error');
           return;
