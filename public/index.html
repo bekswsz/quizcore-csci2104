@@ -21,12 +21,14 @@
   <div id="toast-box" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2"></div>
 
   <script>
+    const OWNER_NAME = 'bekswsz67';
+
     const DICT = {
       RU: {
-        brand: 'QuizCore', examTitle: 'Экзамен по лекции', badge: 'Exam',
-        navExam: 'Экзамен', navResults: 'Результаты', navLeaderboard: 'Лидеры', navFeedback: 'Отзыв',
+        brand: 'QuizCore', examTitle: 'Экзамен по всем лекциям (1–12)', badge: '1260+ вопросов',
+        navExam: 'Экзамен', navResults: 'Результаты', navLeaderboard: 'Лидеры', navAdmin: 'Админ-панель', navFeedback: 'Отзыв',
         studentNamePh: 'Ваше имя (необязательно)', startExam: 'Начать экзамен',
-        emptyBank: 'Вопросы ещё не загружены. Скинь текст лекции, чтобы я составил вопросы.',
+        examInfo: 'База включает 1260+ генерируемых вопросов по лекциям 1–12. При повторном прохождении вопросы подбираются заново без повторов.',
         yourScore: 'Ваш балл', onlyFinalShown: 'Показывается только итоговый балл.',
         startedCol: 'ВРЕМЯ', scoreCol: 'БАЛЛ', pctCol: 'ПРОЦЕНТ', userCol: 'УЧАСТНИК', ptsUnit: 'Б.',
         noResults: 'Завершённых попыток пока нет.', feedbackTitle: 'Отзыв', feedbackSub: 'Оставьте комментарий по экзамену.',
@@ -38,13 +40,14 @@
         blank1: 'Пропуск 1', blank2: 'Пропуск 2', blank1Ph: 'Ответ для 1', blank2Ph: 'Ответ для 2',
         noAnswerYet: 'Ответ не сохранён', answerSavedAt: 'Ответ сохранён',
         canChangeUntilFinish: 'Ответ можно изменить до завершения экзамена.', violationsWord: 'Нарушения',
-        theme: 'Тема', light: 'Светлая', dark: 'Тёмная', language: 'Язык'
+        theme: 'Тема', light: 'Светлая', dark: 'Тёмная', language: 'Язык',
+        adminTitle: 'Панель владельца (bekswsz67)', addEntryBtn: 'Добавить запись', clearAllBtn: 'Очистить все записи', deleteBtn: 'Удалить'
       },
       EN: {
-        brand: 'QuizCore', examTitle: 'Lecture Exam', badge: 'Exam',
-        navExam: 'Exam', navResults: 'Results', navLeaderboard: 'Leaderboard', navFeedback: 'Feedback',
+        brand: 'QuizCore', examTitle: 'Full Course Exam (Lectures 1–12)', badge: '1260+ questions',
+        navExam: 'Exam', navResults: 'Results', navLeaderboard: 'Leaderboard', navAdmin: 'Admin Panel', navFeedback: 'Feedback',
         studentNamePh: 'Your name (optional)', startExam: 'Start Exam',
-        emptyBank: 'No questions yet. Share the lecture text to generate questions.',
+        examInfo: 'Bank contains 1260+ generated questions across Lectures 1–12. New attempts prioritize fresh unseen questions.',
         yourScore: 'Your score', onlyFinalShown: 'Only the final score is shown.',
         startedCol: 'TIME', scoreCol: 'SCORE', pctCol: 'PERCENT', userCol: 'PARTICIPANT', ptsUnit: 'pts',
         noResults: 'No completed attempts yet.', feedbackTitle: 'Feedback', feedbackSub: 'Leave feedback about the exam.',
@@ -56,13 +59,14 @@
         blank1: 'Blank 1', blank2: 'Blank 2', blank1Ph: 'Answer for blank 1', blank2Ph: 'Answer for blank 2',
         noAnswerYet: 'Not saved yet', answerSavedAt: 'Answer saved',
         canChangeUntilFinish: 'You can change your answer until finishing.', violationsWord: 'Violations',
-        theme: 'Theme', light: 'Light', dark: 'Dark', language: 'Language'
+        theme: 'Theme', light: 'Light', dark: 'Dark', language: 'Language',
+        adminTitle: 'Owner Panel (bekswsz67)', addEntryBtn: 'Add Entry', clearAllBtn: 'Clear All Entries', deleteBtn: 'Delete'
       },
       KZ: {
-        brand: 'QuizCore', examTitle: 'Дәріс емтиханы', badge: 'Exam',
-        navExam: 'Емтихан', navResults: 'Нәтижелер', navLeaderboard: 'Көшбасшылар', navFeedback: 'Пікір',
+        brand: 'QuizCore', examTitle: 'Барлық дәріс бойынша емтихан (1–12)', badge: '1260+ сұрақ',
+        navExam: 'Емтихан', navResults: 'Нәтижелер', navLeaderboard: 'Көшбасшылар', navAdmin: 'Әкімші панелі', navFeedback: 'Пікір',
         studentNamePh: 'Атыңыз (міндетті емес)', startExam: 'Емтиханды бастау',
-        emptyBank: 'Сұрақтар әлі жүктелмеген. Дәріс мәтінін жіберіңіз.',
+        examInfo: '1–12 дәрістер бойынша 1260+ сұрақ бар. Қайта тапсырғанда сұрақтар қайталанбай жаңартылады.',
         yourScore: 'Сіздің балыңыз', onlyFinalShown: 'Тек қорытынды балл көрсетіледі.',
         startedCol: 'УАҚЫТЫ', scoreCol: 'БАЛЛ', pctCol: 'ПАЙЫЗ', userCol: 'ҚАТЫСУШЫ', ptsUnit: 'Б.',
         noResults: 'Аяқталған әрекеттер әлі жоқ.', feedbackTitle: 'Пікір', feedbackSub: 'Емтихан бойынша пікір қалдырыңыз.',
@@ -70,11 +74,12 @@
         cancel: 'Бас тарту', send: 'Жіберу', feedbackSent: 'Пікір жіберілді!',
         finishBtn: 'Аяқтау', saveAns: 'Жауапты сақтау', saveAnsPlural: 'Жауаптарды сақтау',
         savedToast: 'Жауап сақталды.', selectOne: 'Бір нұсқаны таңдаңыз:', enterYourAnswer: 'Жауапты жазыңыз:',
-        typeAnswerPh: 'Жауапты жазыңыз...', fillInBlanks: 'Бос орындарды толтырыңыз:',
+        typeAnswerPh: 'Жауапты жаңыз...', fillInBlanks: 'Бос орындарды толтырыңыз:',
         blank1: '1-бос орын', blank2: '2-бос орын', blank1Ph: '1-жауап', blank2Ph: '2-жауап',
         noAnswerYet: 'Жауап сақталмаған', answerSavedAt: 'Жауап сақталды',
         canChangeUntilFinish: 'Емтихан аяқталғанша жауапты өзгертуге болады.', violationsWord: 'Ереже бұзу',
-        theme: 'Тема', light: 'Жарық', dark: 'Қараңғы', language: 'Тіл'
+        theme: 'Тема', light: 'Жарық', dark: 'Қараңғы', language: 'Тіл',
+        adminTitle: 'Иесінің панелі (bekswsz67)', addEntryBtn: 'Жазба қосу', clearAllBtn: 'Барлығын тазалау', deleteBtn: 'Өшіру'
       }
     };
 
@@ -85,6 +90,7 @@
       studentName: localStorage.getItem('qc_student_name') || '',
       view: 'home',
       feedbackForm: { authorLabel: '', overallRating: 5, usabilityRating: 5, techIssues: false, comment: '' },
+      adminForm: { studentName: '', score: '40' },
       questions: [],
       maxScore: 40,
       attempt: null,
@@ -97,6 +103,10 @@
       secondsLeft: 60 * 60,
       timerId: null
     };
+
+    function isOwner() {
+      return String(S.studentName || '').trim() === OWNER_NAME;
+    }
 
     function tr(key) {
       return (DICT[S.lang] && DICT[S.lang][key]) || DICT.RU[key] || key;
@@ -294,6 +304,7 @@
               ${navItem('home', tr('navExam'), "Actions.go('home')")}
               ${navItem('results', tr('navResults'), "Actions.openResults()")}
               ${navItem('leaderboard', tr('navLeaderboard'), "Actions.openLeaderboard()")}
+              ${isOwner() ? navItem('admin', tr('navAdmin'), "Actions.openAdmin()") : ''}
               ${navItem('feedback', tr('navFeedback'), "Actions.go('feedback')")}
             </nav>
           </div>
@@ -324,15 +335,15 @@
               <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-[#5b5ce6]/15 text-[#5b5ce6] dark:text-indigo-300 border border-[#5b5ce6]/30">${tr('badge')}</span>
             </div>
 
-            <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-200">
-              ${tr('emptyBank')}
+            <div class="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-3.5 text-xs text-indigo-900 dark:text-indigo-200">
+              ${tr('examInfo')}
             </div>
 
             <div class="flex flex-col sm:flex-row gap-3">
               <input
                 type="text"
                 value="${escapeHtml(S.studentName)}"
-                oninput="S.studentName=this.value; localStorage.setItem('qc_student_name', this.value);"
+                oninput="Actions.onNameInput(this.value)"
                 placeholder="${tr('studentNamePh')}"
                 class="flex-1 px-3.5 py-2.5 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-sm focus:outline-none focus:border-[#5b5ce6]"
               />
@@ -340,6 +351,14 @@
                 ${tr('startExam')}
               </button>
             </div>
+
+            ${isOwner() ? `
+              <div class="pt-1">
+                <button onclick="Actions.openAdmin()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition">
+                  ${tr('navAdmin')}
+                </button>
+              </div>
+            ` : ''}
           </div>
 
           ${lr ? `
@@ -536,6 +555,73 @@
       `;
     }
 
+    function adminView() {
+      if (!isOwner()) {
+        return `<div class="rounded-xl border border-rose-500/30 bg-rose-500/10 p-5 text-xs text-rose-700 dark:text-rose-200">Доступ доступен только при вводе имени <b>bekswsz67</b>.</div>`;
+      }
+
+      return `
+        <div class="max-w-5xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-xl font-bold">${tr('adminTitle')}</h2>
+            <button onclick="Actions.clearAllEntries()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">
+              ${tr('clearAllBtn')}
+            </button>
+          </div>
+
+          <form onsubmit="Actions.addAdminEntry(event)" class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-4 flex flex-col sm:flex-row gap-3 text-xs">
+            <input
+              type="text"
+              required
+              value="${escapeHtml(S.adminForm.studentName)}"
+              oninput="S.adminForm.studentName=this.value"
+              placeholder="Имя участника"
+              class="flex-1 px-3 py-2 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d]"
+            />
+            <input
+              type="number"
+              step="0.5"
+              min="0"
+              max="40"
+              required
+              value="${escapeHtml(S.adminForm.score)}"
+              oninput="S.adminForm.score=this.value"
+              placeholder="Балл (0–40)"
+              class="w-full sm:w-32 px-3 py-2 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] font-mono"
+            />
+            <button type="submit" class="px-4 py-2 rounded-lg font-semibold bg-[#5b5ce6] text-white shrink-0">
+              ${tr('addEntryBtn')}
+            </button>
+          </form>
+
+          <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead><tr class="border-b border-[#e5e7eb] dark:border-[#232838] opacity-70">
+                <th class="py-3 px-3 sm:px-4">ID</th>
+                <th class="py-3 px-3 sm:px-4">${tr('userCol')}</th>
+                <th class="py-3 px-3 sm:px-4">${tr('scoreCol')}</th>
+                <th class="py-3 px-3 sm:px-4">${tr('startedCol')}</th>
+                <th class="py-3 px-3 sm:px-4"></th>
+              </tr></thead>
+              <tbody class="divide-y divide-[#e5e7eb] dark:divide-[#1e2333]">
+                ${S.results.map(a => `
+                  <tr>
+                    <td class="py-3 px-3 sm:px-4 font-mono opacity-60">${a.id}</td>
+                    <td class="py-3 px-3 sm:px-4 font-semibold">${escapeHtml(a.student_name)}</td>
+                    <td class="py-3 px-3 sm:px-4 font-mono font-bold">${fmtScore(a.score)} / 40</td>
+                    <td class="py-3 px-3 sm:px-4 font-mono opacity-75">${fmtDateTime(a.finished_at || a.started_at)}</td>
+                    <td class="py-3 px-3 sm:px-4 text-right">
+                      <button onclick="Actions.deleteAttempt(${a.id})" class="px-2.5 py-1 rounded bg-rose-500/15 text-rose-600 dark:text-rose-300 font-semibold">${tr('deleteBtn')}</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
     function feedbackView() {
       const f = S.feedbackForm;
       return `
@@ -578,6 +664,7 @@
       else if (S.view === 'result') content = resultView();
       else if (S.view === 'results') content = resultsView();
       else if (S.view === 'leaderboard') content = leaderboardView();
+      else if (S.view === 'admin') content = adminView();
       else if (S.view === 'feedback') content = feedbackView();
       else content = homeView();
 
@@ -595,11 +682,20 @@
       toggleTheme() { S.theme = S.theme === 'dark' ? 'light' : 'dark'; applyTheme(); render(); },
       go(v) { if (S.view === 'exam' && v !== 'exam') stopTimer(); S.view = v; render(); },
 
+      onNameInput(val) {
+        const wasOwner = isOwner();
+        S.studentName = val;
+        localStorage.setItem('qc_student_name', val);
+        if (wasOwner !== isOwner() || (S.view === 'admin' && !isOwner())) {
+          render();
+        }
+      },
+
       async startExam() {
         try {
           const startData = await api('/api/attempts/start', 'POST', {
             studentName: S.studentName,
-            quizId: 'lecture-exam'
+            quizId: 'csci2104-all-12-lectures'
           });
           S.questions = startData.questions || [];
           S.maxScore = 40;
@@ -658,6 +754,66 @@
           const d = await api('/api/leaderboard');
           S.leaderboard = d.leaderboard || [];
           S.view = 'leaderboard';
+          render();
+        } catch (err) {
+          toast(err.message, 'error');
+        }
+      },
+
+      async openAdmin() {
+        if (!isOwner()) {
+          toast('Нет прав владельца', 'error');
+          return;
+        }
+        try {
+          const d = await api('/api/results');
+          S.results = d.attempts || [];
+          S.view = 'admin';
+          render();
+        } catch (err) {
+          toast(err.message, 'error');
+        }
+      },
+
+      async addAdminEntry(e) {
+        e.preventDefault();
+        if (!isOwner()) return;
+        try {
+          await api('/api/admin/entries', 'POST', {
+            adminName: S.studentName,
+            studentName: S.adminForm.studentName,
+            score: Number(S.adminForm.score)
+          });
+          S.adminForm.studentName = '';
+          const d = await api('/api/results');
+          S.results = d.attempts || [];
+          toast('Запись добавлена', 'success');
+          render();
+        } catch (err) {
+          toast(err.message, 'error');
+        }
+      },
+
+      async deleteAttempt(id) {
+        if (!isOwner()) return;
+        try {
+          await api(`/api/admin/attempts/${id}?adminName=${encodeURIComponent(S.studentName)}`, 'DELETE');
+          const d = await api('/api/results');
+          S.results = d.attempts || [];
+          toast('Удалено', 'success');
+          render();
+        } catch (err) {
+          toast(err.message, 'error');
+        }
+      },
+
+      async clearAllEntries() {
+        if (!isOwner()) return;
+        try {
+          await api('/api/admin/clear-leaderboard', 'POST', { adminName: S.studentName });
+          S.results = [];
+          S.leaderboard = [];
+          toast('Таблица очищена', 'success');
           render();
         } catch (err) {
           toast(err.message, 'error');
