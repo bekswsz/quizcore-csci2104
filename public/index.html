@@ -1,10 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="description" content="QuizCore — CSCI2104 Databases Final exam platform with randomized questions, fill in the blanks, short answers, and leaderboard." />
-  <title>QuizCore — CSCI2104 Databases Final</title>
+  <title>QuizCore — Экзамен</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b5ce6'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='white' font-family='Inter,Arial,sans-serif' font-weight='800' font-size='18'%3EQ%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -24,143 +23,80 @@
   <script>
     const DICT = {
       RU: {
-        brand: 'QuizCore', courseTag: 'КУРС', courseTitle: 'Databases', courseCode: 'CSCI2104',
-        navQuizzes: 'Квизы', navMyResults: 'Мои результаты', navLeaderboard: 'Лидеры', navFeedback: 'Оставить отзыв', navGuide: 'Руководство',
-        allCourses: '← Все курсы', student: 'Студент', guest: 'Гость', collapse: 'Свернуть', expand: 'Развернуть',
-        profile: 'Мой профиль', learning: 'Обучение', language: 'Язык', theme: 'Тема', light: 'Светлая', dark: 'Тёмная',
-        login: 'Войти', register: 'Регистрация', logout: 'Выйти', admin: 'Админ-панель',
-        finalTitle: 'CSCI2104 Databases Final', finalExamBadge: 'Final Exam',
-        metaText: '120 мин · 55 вопросов · Макс. 40 баллов', startFinal: 'Начать Final', resultsBtn: 'Результаты',
-        yourScore: 'Ваш балл', onlyFinalShown: 'Для этого квиза показывается только итоговый балл.',
-        quizCol: 'КВИЗ', startedCol: 'НАЧАТ', scoreCol: 'БАЛЛ', pctCol: 'ПРОЦЕНТ', userCol: 'СТУДЕНТ', ptsUnit: 'Б.',
-        noResults: 'Завершённых попыток пока нет.', feedbackTitle: 'Отзыв', feedbackSub: 'Помогите улучшить QuizCore.',
-        authorLabel: 'Имя или ID (необязательно)', qOverall: 'Как вы в целом оцениваете QuizCore? *', scaleHint: '1 = плохо, 5 = отлично',
-        qImprove: 'Что нам улучшить?', cancel: 'Отмена', send: 'Отправить', feedbackSent: 'Отзыв отправлен!',
-        coursesTitle: 'Курсы', coursesSub: 'Выберите предмет, с которым хотите работать', openCourse: 'Открыть курс', selectedNow: '✓ выбран сейчас',
-        profileTitle: 'Мой профиль', changePassTitle: 'Сменить пароль',
-        changePassSub: 'После смены пароля сессия на этом устройстве сохранится, а на других устройствах завершится.',
-        curPass: 'Текущий пароль', newPass: 'Новый пароль', repPass: 'Повторите новый пароль', savePass: 'Сменить пароль',
-        passChanged: 'Пароль изменён.', passMismatch: 'Пароли не совпадают.',
-        finishBtn: 'Завершить', questionWord: 'Вопрос', saveAns: 'Save answer', saveAnsPlural: 'Save answers',
-        savedToast: 'Ответ сохранён.', selectOne: 'Select one answer:', enterYourAnswer: 'Enter your answer:',
-        typeAnswerPh: 'Type your answer here...', fillInBlanks: 'Fill in the blanks:',
-        blank1: 'Blank 1', blank2: 'Blank 2', blank1Ph: 'Enter answer for blank 1', blank2Ph: 'Enter answer for blank 2',
-        noAnswerYet: 'No answer yet', answerSavedAt: 'Answer saved',
-        canChangeUntilFinish: 'You can change it until you finish the quiz.', violationsWord: 'Нарушения',
-        fullName: 'Имя и фамилия', username: 'Логин', email: 'Email', loginPh: 'Логин или Email', passwordPh: 'Пароль',
-        forgotLink: 'Забыли пароль?', resetLink: 'Сбросить по коду', sendCode: 'Отправить код сброса',
-        resetTokenPh: '6-значный код из письма', saveNewPass: 'Сохранить пароль и войти', needAuth: 'Сначала войдите или зарегистрируйтесь.'
+        brand: 'QuizCore', examTitle: 'Экзамен по лекции', badge: 'Exam',
+        navExam: 'Экзамен', navResults: 'Результаты', navLeaderboard: 'Лидеры', navFeedback: 'Отзыв',
+        studentNamePh: 'Ваше имя (необязательно)', startExam: 'Начать экзамен',
+        emptyBank: 'Вопросы ещё не загружены. Скинь текст лекции, чтобы я составил вопросы.',
+        yourScore: 'Ваш балл', onlyFinalShown: 'Показывается только итоговый балл.',
+        startedCol: 'ВРЕМЯ', scoreCol: 'БАЛЛ', pctCol: 'ПРОЦЕНТ', userCol: 'УЧАСТНИК', ptsUnit: 'Б.',
+        noResults: 'Завершённых попыток пока нет.', feedbackTitle: 'Отзыв', feedbackSub: 'Оставьте комментарий по экзамену.',
+        authorLabel: 'Имя (необязательно)', qOverall: 'Общая оценка (1–5) *', qImprove: 'Комментарий',
+        cancel: 'Отмена', send: 'Отправить', feedbackSent: 'Отзыв отправлен!',
+        finishBtn: 'Завершить', saveAns: 'Сохранить ответ', saveAnsPlural: 'Сохранить ответы',
+        savedToast: 'Ответ сохранён.', selectOne: 'Выберите один вариант:', enterYourAnswer: 'Введите ответ:',
+        typeAnswerPh: 'Введите ответ...', fillInBlanks: 'Заполните пропуски:',
+        blank1: 'Пропуск 1', blank2: 'Пропуск 2', blank1Ph: 'Ответ для 1', blank2Ph: 'Ответ для 2',
+        noAnswerYet: 'Ответ не сохранён', answerSavedAt: 'Ответ сохранён',
+        canChangeUntilFinish: 'Ответ можно изменить до завершения экзамена.', violationsWord: 'Нарушения',
+        theme: 'Тема', light: 'Светлая', dark: 'Тёмная', language: 'Язык'
       },
       EN: {
-        brand: 'QuizCore', courseTag: 'COURSE', courseTitle: 'Databases', courseCode: 'CSCI2104',
-        navQuizzes: 'Quizzes', navMyResults: 'My Results', navLeaderboard: 'Leaderboard', navFeedback: 'Leave Feedback', navGuide: 'Guide',
-        allCourses: '← All Courses', student: 'Student', guest: 'Guest', collapse: 'Collapse', expand: 'Expand',
-        profile: 'My Profile', learning: 'Learning', language: 'Language', theme: 'Theme', light: 'Light', dark: 'Dark',
-        login: 'Login', register: 'Register', logout: 'Logout', admin: 'Admin Panel',
-        finalTitle: 'CSCI2104 Databases Final', finalExamBadge: 'Final Exam',
-        metaText: '120 min · 55 questions · Max 40 pts', startFinal: 'Start Final', resultsBtn: 'Results',
-        yourScore: 'Your score', onlyFinalShown: 'For this quiz, only the final score is shown.',
-        quizCol: 'QUIZ', startedCol: 'STARTED', scoreCol: 'SCORE', pctCol: 'PERCENT', userCol: 'STUDENT', ptsUnit: 'pts',
-        noResults: 'No completed attempts yet.', feedbackTitle: 'Feedback', feedbackSub: 'Help us improve QuizCore.',
-        authorLabel: 'Name or ID (optional)', qOverall: 'How do you rate QuizCore overall? *', scaleHint: '1 = poor, 5 = excellent',
-        qImprove: 'What should we improve?', cancel: 'Cancel', send: 'Submit', feedbackSent: 'Feedback submitted!',
-        coursesTitle: 'Courses', coursesSub: 'Select a subject to work with', openCourse: 'Open Course', selectedNow: '✓ selected now',
-        profileTitle: 'My Profile', changePassTitle: 'Change Password',
-        changePassSub: 'Your current device session stays active while other sessions are signed out.',
-        curPass: 'Current password', newPass: 'New password', repPass: 'Repeat new password', savePass: 'Change Password',
-        passChanged: 'Password updated.', passMismatch: 'Passwords do not match.',
-        finishBtn: 'Finish', questionWord: 'Question', saveAns: 'Save answer', saveAnsPlural: 'Save answers',
-        savedToast: 'Answer saved.', selectOne: 'Select one answer:', enterYourAnswer: 'Enter your answer:',
-        typeAnswerPh: 'Type your answer here...', fillInBlanks: 'Fill in the blanks:',
-        blank1: 'Blank 1', blank2: 'Blank 2', blank1Ph: 'Enter answer for blank 1', blank2Ph: 'Enter answer for blank 2',
-        noAnswerYet: 'No answer yet', answerSavedAt: 'Answer saved',
-        canChangeUntilFinish: 'You can change it until you finish the quiz.', violationsWord: 'Violations',
-        fullName: 'Full Name', username: 'Username', email: 'Email', loginPh: 'Username or Email', passwordPh: 'Password',
-        forgotLink: 'Forgot password?', resetLink: 'Reset with code', sendCode: 'Send Reset Code',
-        resetTokenPh: '6-digit code from email', saveNewPass: 'Save Password & Login', needAuth: 'Please log in or register first.'
+        brand: 'QuizCore', examTitle: 'Lecture Exam', badge: 'Exam',
+        navExam: 'Exam', navResults: 'Results', navLeaderboard: 'Leaderboard', navFeedback: 'Feedback',
+        studentNamePh: 'Your name (optional)', startExam: 'Start Exam',
+        emptyBank: 'No questions yet. Share the lecture text to generate questions.',
+        yourScore: 'Your score', onlyFinalShown: 'Only the final score is shown.',
+        startedCol: 'TIME', scoreCol: 'SCORE', pctCol: 'PERCENT', userCol: 'PARTICIPANT', ptsUnit: 'pts',
+        noResults: 'No completed attempts yet.', feedbackTitle: 'Feedback', feedbackSub: 'Leave feedback about the exam.',
+        authorLabel: 'Name (optional)', qOverall: 'Overall rating (1–5) *', qImprove: 'Comment',
+        cancel: 'Cancel', send: 'Submit', feedbackSent: 'Feedback submitted!',
+        finishBtn: 'Finish', saveAns: 'Save answer', saveAnsPlural: 'Save answers',
+        savedToast: 'Answer saved.', selectOne: 'Select one option:', enterYourAnswer: 'Enter your answer:',
+        typeAnswerPh: 'Type your answer...', fillInBlanks: 'Fill in the blanks:',
+        blank1: 'Blank 1', blank2: 'Blank 2', blank1Ph: 'Answer for blank 1', blank2Ph: 'Answer for blank 2',
+        noAnswerYet: 'Not saved yet', answerSavedAt: 'Answer saved',
+        canChangeUntilFinish: 'You can change your answer until finishing.', violationsWord: 'Violations',
+        theme: 'Theme', light: 'Light', dark: 'Dark', language: 'Language'
       },
       KZ: {
-        brand: 'QuizCore', courseTag: 'КУРС', courseTitle: 'Databases', courseCode: 'CSCI2104',
-        navQuizzes: 'Квиздер', navMyResults: 'Менің нәтижелерім', navLeaderboard: 'Көшбасшылар', navFeedback: 'Пікір қалдыру', navGuide: 'Нұсқаулық',
-        allCourses: '← Барлық курстар', student: 'Студент', guest: 'Қонақ', collapse: 'Жиыру', expand: 'Ашу',
-        profile: 'Менің профилім', learning: 'Оқу', language: 'Тіл', theme: 'Тема', light: 'Жарық', dark: 'Қараңғы',
-        login: 'Кіру', register: 'Тіркелу', logout: 'Шығу', admin: 'Әкімші панелі',
-        finalTitle: 'CSCI2104 Databases Final', finalExamBadge: 'Final Exam',
-        metaText: '120 мин · 55 сұрақ · Макс. 40 балл', startFinal: 'Final бастау', resultsBtn: 'Нәтижелер',
-        yourScore: 'Сіздің балыңыз', onlyFinalShown: 'Бұл квиз бойынша тек қорытынды балл көрсетіледі.',
-        quizCol: 'КВИЗ', startedCol: 'БАСТАЛДЫ', scoreCol: 'БАЛЛ', pctCol: 'ПАЙЫЗ', userCol: 'СТУДЕНТ', ptsUnit: 'Б.',
-        noResults: 'Аяқталған әрекеттер әлі жоқ.', feedbackTitle: 'Пікір', feedbackSub: 'QuizCore жүйесін жақсартуға көмектесіңіз.',
-        authorLabel: 'Аты-жөні немесе ID (міндетті емес)', qOverall: 'QuizCore жүйесін жалпы қалай бағалайсыз? *', scaleHint: '1 = нашар, 5 = өте жақсы',
-        qImprove: 'Нені жақсарту керек?', cancel: 'Бас тарту', send: 'Жіберу', feedbackSent: 'Пікір жіберілді!',
-        coursesTitle: 'Курстар', coursesSub: 'Жұмыс істейтін пәнді таңдаңыз', openCourse: 'Курсты ашу', selectedNow: '✓ қазір таңдалған',
-        profileTitle: 'Менің профилім', changePassTitle: 'Құпия сөзді өзгерту',
-        changePassSub: 'Құпия сөз өзгертілгеннен кейін осы құрылғыдағы сессия сақталады.',
-        curPass: 'Ағымдағы құпия сөз', newPass: 'Жаңа құпия сөз', repPass: 'Жаңа құпия сөзді қайталаңыз', savePass: 'Құпия сөзді өзгерту',
-        passChanged: 'Құпия сөз өзгертілді.', passMismatch: 'Құпия сөздер сәйкес келмейді.',
-        finishBtn: 'Аяқтау', questionWord: 'Сұрақ', saveAns: 'Save answer', saveAnsPlural: 'Save answers',
-        savedToast: 'Жауап сақталды.', selectOne: 'Select one answer:', enterYourAnswer: 'Enter your answer:',
-        typeAnswerPh: 'Type your answer here...', fillInBlanks: 'Fill in the blanks:',
-        blank1: 'Blank 1', blank2: 'Blank 2', blank1Ph: 'Enter answer for blank 1', blank2Ph: 'Enter answer for blank 2',
-        noAnswerYet: 'No answer yet', answerSavedAt: 'Answer saved',
-        canChangeUntilFinish: 'You can change it until you finish the quiz.', violationsWord: 'Ереже бұзу',
-        fullName: 'Толық аты-жөні', username: 'Логин', email: 'Email', loginPh: 'Логин немесе Email', passwordPh: 'Құпия сөз',
-        forgotLink: 'Құпия сөзді ұмыттыңыз ба?', resetLink: 'Код арқылы қалпына келтіру', sendCode: 'Код жіберу',
-        resetTokenPh: 'Хаттағы 6 таңбалы код', saveNewPass: 'Сақтау және кіру', needAuth: 'Алдымен жүйеге кіріңіз немесе тіркеліңіз.'
+        brand: 'QuizCore', examTitle: 'Дәріс емтиханы', badge: 'Exam',
+        navExam: 'Емтихан', navResults: 'Нәтижелер', navLeaderboard: 'Көшбасшылар', navFeedback: 'Пікір',
+        studentNamePh: 'Атыңыз (міндетті емес)', startExam: 'Емтиханды бастау',
+        emptyBank: 'Сұрақтар әлі жүктелмеген. Дәріс мәтінін жіберіңіз.',
+        yourScore: 'Сіздің балыңыз', onlyFinalShown: 'Тек қорытынды балл көрсетіледі.',
+        startedCol: 'УАҚЫТЫ', scoreCol: 'БАЛЛ', pctCol: 'ПАЙЫЗ', userCol: 'ҚАТЫСУШЫ', ptsUnit: 'Б.',
+        noResults: 'Аяқталған әрекеттер әлі жоқ.', feedbackTitle: 'Пікір', feedbackSub: 'Емтихан бойынша пікір қалдырыңыз.',
+        authorLabel: 'Аты (міндетті емес)', qOverall: 'Жалпы баға (1–5) *', qImprove: 'Пікір',
+        cancel: 'Бас тарту', send: 'Жіберу', feedbackSent: 'Пікір жіберілді!',
+        finishBtn: 'Аяқтау', saveAns: 'Жауапты сақтау', saveAnsPlural: 'Жауаптарды сақтау',
+        savedToast: 'Жауап сақталды.', selectOne: 'Бір нұсқаны таңдаңыз:', enterYourAnswer: 'Жауапты жазыңыз:',
+        typeAnswerPh: 'Жауапты жазыңыз...', fillInBlanks: 'Бос орындарды толтырыңыз:',
+        blank1: '1-бос орын', blank2: '2-бос орын', blank1Ph: '1-жауап', blank2Ph: '2-жауап',
+        noAnswerYet: 'Жауап сақталмаған', answerSavedAt: 'Жауап сақталды',
+        canChangeUntilFinish: 'Емтихан аяқталғанша жауапты өзгертуге болады.', violationsWord: 'Ереже бұзу',
+        theme: 'Тема', light: 'Жарық', dark: 'Қараңғы', language: 'Тіл'
       }
     };
 
-    const GUIDE_SECTIONS = [
-      {
-        id: 'sec-1',
-        title: '1. Руководство / Guide',
-        body: `
-          <h2 class="text-xl font-bold mb-2">1. CSCI2104 Databases Final</h2>
-          <p class="text-sm opacity-85 mb-4">Экзамен включает 55 вопросов: сначала 30 Single Choice (MCQ), затем 15 Fill in the Blanks, затем 10 Short Answer.</p>
-          <div class="rounded-lg border-l-4 border-rose-500 bg-rose-500/10 p-4 text-xs">
-            <div class="font-bold text-rose-500 mb-1">Правила экзамена</div>
-            Не переключайте вкладки и не выходите из полноэкранного режима. После 3 нарушений попытка завершается с результатом 0.
-          </div>
-        `
-      },
-      {
-        id: 'sec-2',
-        title: '2. Баллы и цвета',
-        body: `<h2 class="text-xl font-bold mb-2">2. Баллы и цвета</h2><p class="text-sm opacity-85">Максимальный балл — 40. Ниже 75% — красный цвет, 75% и выше — зелёный.</p>`
-      }
-    ];
-
     const S = {
-      lang: localStorage.getItem('qc_f_lang') || 'RU',
-      theme: localStorage.getItem('qc_f_theme') || 'light',
-      sidebarCollapsed: localStorage.getItem('qc_f_sb') === '1',
+      lang: localStorage.getItem('qc_lang') || 'RU',
+      theme: localStorage.getItem('qc_theme') || 'light',
       mobileNavOpen: false,
-      token: localStorage.getItem('qc_f_token') || '',
-      user: null,
-      view: 'auth',
-      authMode: 'register',
-      profileMenuOpen: false,
-      guideSectionId: 'sec-1',
+      studentName: localStorage.getItem('qc_student_name') || '',
+      view: 'home',
       feedbackForm: { authorLabel: '', overallRating: 5, usabilityRating: 5, techIssues: false, comment: '' },
       questions: [],
       maxScore: 40,
       attempt: null,
       lastResult: null,
-      myResults: [],
+      results: [],
       leaderboard: [],
       idx: 0,
       answers: {},
       savedMap: {},
-      secondsLeft: 120 * 60,
-      timerId: null,
-      devResetToken: '',
-      adminUsers: [],
-      adminLogs: [],
-      busy: false
+      secondsLeft: 60 * 60,
+      timerId: null
     };
-
-    if (location.search.includes('reset_token')) {
-      history.replaceState({}, '', location.pathname);
-    }
 
     function tr(key) {
       return (DICT[S.lang] && DICT[S.lang][key]) || DICT.RU[key] || key;
@@ -172,7 +108,7 @@
       document.body.className = isDark
         ? 'bg-[#0b0d13] text-[#f3f4f6] min-h-screen transition-colors'
         : 'bg-[#f4f5f7] text-[#111827] min-h-screen transition-colors';
-      localStorage.setItem('qc_f_theme', S.theme);
+      localStorage.setItem('qc_theme', S.theme);
     }
 
     function fmtScore(n) {
@@ -190,10 +126,9 @@
 
     function scorePalette(pct) {
       const p = Number(pct || 0);
-      if (p < 75) {
-        return { text: 'text-rose-500 dark:text-rose-400', bar: 'bg-rose-500' };
-      }
-      return { text: 'text-emerald-500 dark:text-emerald-400', bar: 'bg-emerald-500' };
+      return p < 75
+        ? { text: 'text-rose-500 dark:text-rose-400', bar: 'bg-rose-500' }
+        : { text: 'text-emerald-500 dark:text-emerald-400', bar: 'bg-emerald-500' };
     }
 
     function medalBadge(rank) {
@@ -223,9 +158,11 @@
     }
 
     async function api(url, method = 'GET', body = null) {
-      const headers = { 'Content-Type': 'application/json' };
-      if (S.token) headers['x-session-token'] = S.token;
-      const r = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : null });
+      const r = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : null
+      });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
       return data;
@@ -237,19 +174,19 @@
 
     function startTimer() {
       stopTimer();
-      S.secondsLeft = 120 * 60;
+      S.secondsLeft = 60 * 60;
       S.timerId = setInterval(() => {
         if (S.view !== 'exam') return;
         S.secondsLeft -= 1;
         const el = document.getElementById('exam-timer');
         if (el) el.textContent = formatTime(S.secondsLeft);
-        if (S.secondsLeft <= 0) { stopTimer(); Actions.finishExam(true); }
+        if (S.secondsLeft <= 0) { stopTimer(); Actions.finishExam(); }
       }, 1000);
     }
 
     function formatTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
+      const m = Math.floor(Math.max(0, sec) / 60);
+      const s = Math.max(0, sec) % 60;
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
@@ -271,7 +208,7 @@
         if (res.autoFinished) {
           stopTimer();
           try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
-          S.lastResult = { ...res.attempt, max_score: 40, title: tr('finalTitle') };
+          S.lastResult = { ...res.attempt, max_score: 40, title: tr('examTitle') };
           S.view = 'result';
           toast('3 / 3', 'error');
         } else {
@@ -305,62 +242,22 @@
       return `<pre class="mt-3 p-3.5 sm:p-4 rounded-lg bg-[#14171f] text-gray-100 font-mono text-xs sm:text-[13px] overflow-x-auto leading-relaxed">${formatted}</pre>`;
     }
 
-    function menuBody() {
-      const u = S.user;
-      return `
-        ${u ? `<button onclick="S.profileMenuOpen=false; S.mobileNavOpen=false; Actions.go('profile');" class="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/5 font-medium">${tr('profile')}</button>` : ''}
-        <button onclick="S.profileMenuOpen=false; S.mobileNavOpen=false; Actions.go('guide');" class="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/5 font-medium">${tr('learning')}</button>
-        <div class="my-1.5 border-t border-[#e5e7eb] dark:border-[#232838]"></div>
-        <div class="px-3 py-1.5">
-          <div class="text-[11px] opacity-70 mb-1.5">${tr('language')}</div>
-          <div class="grid grid-cols-3 gap-1 bg-gray-100 dark:bg-[#0d1018] p-1 rounded-lg border border-[#e5e7eb] dark:border-[#232838]">
-            ${['EN', 'RU', 'KZ'].map(l => `<button type="button" onclick="event.stopPropagation(); Actions.setLang('${l}');" class="py-1 rounded text-[11px] font-bold ${S.lang === l ? 'bg-[#5b5ce6] text-white' : 'opacity-70 hover:opacity-100'}">${l}</button>`).join('')}
-          </div>
-        </div>
-        <div class="px-3 py-1.5 flex items-center justify-between">
-          <span class="text-[11px] opacity-70">${tr('theme')}</span>
-          <button type="button" onclick="event.stopPropagation(); Actions.toggleTheme();" class="px-2.5 py-1 rounded-md bg-gray-100 dark:bg-[#1b2030] border border-[#d1d5db] dark:border-[#2a3146] text-[11px] font-medium">${S.theme === 'dark' ? tr('dark') : tr('light')}</button>
-        </div>
-        <div class="my-1.5 border-t border-[#e5e7eb] dark:border-[#232838]"></div>
-        ${u
-          ? `<button onclick="S.profileMenuOpen=false; S.mobileNavOpen=false; Actions.logout();" class="w-full text-left px-3 py-2 rounded-lg hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 font-medium">${tr('logout')}</button>`
-          : `<button onclick="S.profileMenuOpen=false; S.mobileNavOpen=false; S.authMode='login'; Actions.go('auth');" class="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/5 text-[#5b5ce6] dark:text-indigo-400 font-semibold">${tr('login')}</button>`}
-      `;
-    }
-
-    function profileMenuDropdown() {
-      if (!S.profileMenuOpen) return '';
-      return `<div onclick="event.stopPropagation()" class="absolute right-0 bottom-full mb-2 w-60 rounded-xl border border-[#e5e7eb] dark:border-[#252b3d] bg-white dark:bg-[#141824] shadow-2xl p-2 z-50 text-xs">${menuBody()}</div>`;
-    }
-
-    function topProfileMenuDropdown() {
-      if (!S.profileMenuOpen) return '';
-      return `<div onclick="event.stopPropagation()" class="absolute right-0 mt-2 w-60 rounded-xl border border-[#e5e7eb] dark:border-[#252b3d] bg-white dark:bg-[#141824] shadow-2xl p-2 z-50 text-xs">${menuBody()}</div>`;
-    }
-
     function mobileHeader() {
       return `
         <header class="md:hidden sticky top-0 z-30 h-14 px-4 bg-white dark:bg-[#0c0e15] border-b border-[#e5e7eb] dark:border-[#1c2030] flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <button type="button" onclick="event.stopPropagation(); S.mobileNavOpen=!S.mobileNavOpen; render();" class="w-9 h-9 rounded-lg border border-[#e5e7eb] dark:border-[#252b3d] flex items-center justify-center text-sm font-bold">☰</button>
+            <button type="button" onclick="S.mobileNavOpen=!S.mobileNavOpen; render();" class="w-9 h-9 rounded-lg border border-[#e5e7eb] dark:border-[#252b3d] flex items-center justify-center text-sm font-bold">☰</button>
             <button type="button" onclick="Actions.go('home')" class="font-bold text-base tracking-tight">${tr('brand')}</button>
           </div>
-          <div class="flex items-center gap-1.5 relative">
+          <div class="flex items-center gap-1.5">
+            ${['RU', 'EN', 'KZ'].map(l => `<button type="button" onclick="Actions.setLang('${l}');" class="px-2 py-1 rounded text-[11px] font-bold ${S.lang === l ? 'bg-[#5b5ce6] text-white' : 'opacity-70'}">${l}</button>`).join('')}
             <button type="button" onclick="Actions.toggleTheme();" class="px-2.5 py-1.5 rounded-lg border border-[#e5e7eb] dark:border-[#252b3d] text-xs">${S.theme === 'dark' ? '☀' : '☾'}</button>
-            <button type="button" onclick="event.stopPropagation(); S.profileMenuOpen=!S.profileMenuOpen; render();" class="px-2.5 py-1.5 rounded-lg bg-[#5b5ce6] text-white text-xs font-semibold">${S.user ? (S.user.fullName || 'U').charAt(0).toUpperCase() : tr('login')}</button>
-            ${topProfileMenuDropdown()}
           </div>
         </header>
       `;
     }
 
     function sidebar() {
-      const wClass = S.sidebarCollapsed ? 'md:w-16' : 'md:w-60';
-      const u = S.user;
-      const displayName = u ? u.fullName : tr('guest');
-      const roleText = u ? tr('student') : tr('guest');
-      const initial = (displayName || 'Q').charAt(0).toUpperCase();
-
       const navItem = (viewKey, label, actionFn) => {
         const active = S.view === viewKey;
         return `
@@ -370,7 +267,7 @@
               : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5'
           }">
             <span class="w-2 h-2 rounded-full ${active ? 'bg-[#6366f1]' : 'bg-gray-400 dark:bg-slate-600'} shrink-0"></span>
-            ${S.sidebarCollapsed ? '' : `<span class="truncate">${label}</span>`}
+            <span class="truncate">${label}</span>
           </button>
         `;
       };
@@ -384,193 +281,70 @@
 
       return `
         ${mobileOverlay}
-        <aside class="${mobileDrawerClass} ${wClass} shrink-0 bg-white dark:bg-[#0c0e15] border-r border-[#e5e7eb] dark:border-[#1c2030] flex-col justify-between min-h-screen transition-all">
+        <aside class="${mobileDrawerClass} md:w-60 shrink-0 bg-white dark:bg-[#0c0e15] border-r border-[#e5e7eb] dark:border-[#1c2030] flex-col justify-between min-h-screen">
           <div class="p-3.5 space-y-4">
             <div class="flex items-center justify-between">
               <button onclick="S.mobileNavOpen=false; Actions.go('home')" class="flex items-center gap-2 px-1 text-left">
-                <span class="font-bold text-base tracking-tight">${S.sidebarCollapsed ? 'Q' : tr('brand')}</span>
+                <span class="font-bold text-base tracking-tight">${tr('brand')}</span>
               </button>
               <button type="button" onclick="S.mobileNavOpen=false; render();" class="md:hidden px-2 py-1 text-xs opacity-70">✕</button>
             </div>
 
-            ${!S.sidebarCollapsed ? `
-              <button onclick="S.mobileNavOpen=false; Actions.go('courses')" class="w-full text-left rounded-lg border border-[#e5e7eb] dark:border-[#23283d] bg-[#f9fafb] dark:bg-[#121622] hover:border-[#6366f1] px-3 py-2.5 transition">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-semibold uppercase tracking-wider opacity-60">${tr('courseTag')}</span>
-                  <span class="opacity-60 text-xs">⌄</span>
-                </div>
-                <div class="text-sm font-bold leading-tight mt-0.5">${tr('courseTitle')}</div>
-                <div class="text-xs font-mono opacity-60">${tr('courseCode')}</div>
-              </button>
-            ` : ''}
-
             <nav class="space-y-1">
-              ${navItem('home', tr('navQuizzes'), "Actions.go('home')")}
-              ${navItem('my-results', tr('navMyResults'), "Actions.openMyResults()")}
+              ${navItem('home', tr('navExam'), "Actions.go('home')")}
+              ${navItem('results', tr('navResults'), "Actions.openResults()")}
               ${navItem('leaderboard', tr('navLeaderboard'), "Actions.openLeaderboard()")}
               ${navItem('feedback', tr('navFeedback'), "Actions.go('feedback')")}
-              ${navItem('guide', tr('navGuide'), "Actions.go('guide')")}
             </nav>
           </div>
 
-          <div class="p-3.5 border-t border-[#e5e7eb] dark:border-[#1c2030] space-y-2.5 relative">
-            ${!S.sidebarCollapsed ? `
-              <button onclick="S.mobileNavOpen=false; Actions.go('courses')" class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-xs opacity-75 hover:opacity-100 hover:bg-gray-100 dark:hover:bg-white/5">
-                <span>${tr('allCourses')}</span>
-              </button>
-              <div class="relative">
-                <button type="button" onclick="event.stopPropagation(); S.profileMenuOpen=!S.profileMenuOpen; render();" class="w-full flex items-center justify-between gap-2 px-1.5 py-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/5 text-left">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-7 h-7 rounded-full bg-[#6366f1]/20 border border-[#6366f1]/40 flex items-center justify-center text-xs font-bold text-[#4f46e5] dark:text-indigo-200 shrink-0">${initial}</div>
-                    <div class="min-w-0">
-                      <div class="text-xs font-semibold truncate">${displayName}</div>
-                      <div class="text-[11px] opacity-60 truncate">${roleText}</div>
-                    </div>
-                  </div>
-                  <span class="opacity-60 text-xs">⇵</span>
-                </button>
-                ${profileMenuDropdown()}
+          <div class="p-3.5 border-t border-[#e5e7eb] dark:border-[#1c2030] space-y-2.5 text-xs">
+            <div>
+              <div class="text-[11px] opacity-65 mb-1">${tr('language')}</div>
+              <div class="grid grid-cols-3 gap-1 bg-gray-100 dark:bg-[#0d1018] p-1 rounded-lg border border-[#e5e7eb] dark:border-[#232838]">
+                ${['EN', 'RU', 'KZ'].map(l => `<button type="button" onclick="Actions.setLang('${l}');" class="py-1 rounded text-[11px] font-bold ${S.lang === l ? 'bg-[#5b5ce6] text-white' : 'opacity-70 hover:opacity-100'}">${l}</button>`).join('')}
               </div>
-            ` : ''}
-
-            ${u && u.isAdminOwner && !S.sidebarCollapsed ? `
-              <button onclick="S.mobileNavOpen=false; Actions.openAdmin()" class="w-full py-1.5 px-2 rounded-md text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25">
-                ${tr('admin')}
-              </button>
-            ` : ''}
-
-            <button onclick="Actions.toggleSidebar()" class="hidden md:flex w-full items-center gap-2 px-2 py-1.5 rounded-md text-xs opacity-60 hover:opacity-100 hover:bg-gray-100 dark:hover:bg-white/5">
-              <span>${S.sidebarCollapsed ? '→' : '←'}</span>
-              ${S.sidebarCollapsed ? '' : `<span>${tr('collapse')}</span>`}
-            </button>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] opacity-65">${tr('theme')}</span>
+              <button type="button" onclick="Actions.toggleTheme();" class="px-2.5 py-1 rounded-md bg-gray-100 dark:bg-[#1b2030] border border-[#d1d5db] dark:border-[#2a3146] text-[11px] font-medium">${S.theme === 'dark' ? tr('dark') : tr('light')}</button>
+            </div>
           </div>
         </aside>
-      `;
-    }
-
-    function authTopBar() {
-      return `
-        <header class="w-full border-b border-[#e5e7eb] dark:border-[#1e2333] bg-white dark:bg-[#0d1018]">
-          <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-            <button onclick="Actions.go('home')" class="font-bold text-base tracking-tight">${tr('brand')}</button>
-            <div class="flex items-center gap-1.5 sm:gap-2 relative">
-              <div class="flex items-center bg-gray-100 dark:bg-[#151926] border border-[#e5e7eb] dark:border-[#262c40] rounded-lg p-0.5 text-[11px] sm:text-xs">
-                ${['EN', 'RU', 'KZ'].map(l => `<button type="button" onclick="Actions.setLang('${l}');" class="px-1.5 sm:px-2 py-1 rounded-md font-semibold ${S.lang === l ? 'bg-[#5b5ce6] text-white' : 'opacity-70 hover:opacity-100'}">${l}</button>`).join('')}
-              </div>
-              <button type="button" onclick="Actions.toggleTheme();" class="px-2.5 py-1.5 rounded-lg border border-[#e5e7eb] dark:border-[#262c40] bg-gray-100 dark:bg-[#151926] text-xs font-medium">${S.theme === 'dark' ? '☀' : '☾'}</button>
-              <button type="button" onclick="event.stopPropagation(); S.profileMenuOpen=!S.profileMenuOpen; render();" class="px-2.5 py-1.5 rounded-lg border border-[#e5e7eb] dark:border-[#262c40] bg-gray-100 dark:bg-[#151926] text-xs font-medium">☰</button>
-              ${topProfileMenuDropdown()}
-            </div>
-          </div>
-        </header>
-      `;
-    }
-
-    function authView() {
-      const isReg = S.authMode === 'register';
-      const isForgot = S.authMode === 'forgot';
-      const isReset = S.authMode === 'reset';
-
-      return `
-        <div class="min-h-screen flex flex-col">
-          ${authTopBar()}
-          <div class="flex-1 flex items-center justify-center p-4 sm:p-6">
-            <div class="w-full max-w-md rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-7 shadow-xl">
-              ${!isForgot && !isReset ? `
-                <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-gray-100 dark:bg-[#0b0d13] mb-6">
-                  <button type="button" onclick="S.authMode='login'; render();" class="py-2 rounded-md text-xs font-semibold ${!isReg ? 'bg-[#5b5ce6] text-white' : 'opacity-70'}">${tr('login')}</button>
-                  <button type="button" onclick="S.authMode='register'; render();" class="py-2 rounded-md text-xs font-semibold ${isReg ? 'bg-[#5b5ce6] text-white' : 'opacity-70'}">${tr('register')}</button>
-                </div>
-
-                <form onsubmit="Actions.submitAuth(event)" autocomplete="off" class="space-y-3.5">
-                  ${isReg ? `
-                    <div>
-                      <label class="block text-xs font-medium mb-1 opacity-80">${tr('fullName')}</label>
-                      <input name="fullName" autocomplete="off" required class="w-full px-3.5 py-2.5 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-sm focus:outline-none focus:border-[#5b5ce6]" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-medium mb-1 opacity-80">${tr('username')}</label>
-                      <input name="username" autocomplete="off" required class="w-full px-3.5 py-2.5 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-sm focus:outline-none focus:border-[#5b5ce6]" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-medium mb-1 opacity-80">${tr('email')}</label>
-                      <input name="email" type="email" autocomplete="off" required class="w-full px-3.5 py-2.5 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-sm focus:outline-none focus:border-[#5b5ce6]" />
-                    </div>
-                  ` : `
-                    <div>
-                      <label class="block text-xs font-medium mb-1 opacity-80">${tr('loginPh')}</label>
-                      <input name="login" autocomplete="off" required class="w-full px-3.5 py-2.5 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-sm focus:outline-none focus:border-[#5b5ce6]" />
-                    </div>
-                  `}
-                  <div>
-                    <label class="block text-xs font-medium mb-1 opacity-80">${tr('passwordPh')}</label>
-                    <input name="password" type="password" autocomplete="new-password" required minlength="6" class="w-full px-3.5 py-2.5 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-sm focus:outline-none focus:border-[#5b5ce6]" />
-                  </div>
-                  <button type="submit" ${S.busy ? 'disabled' : ''} class="w-full py-2.5 rounded-lg text-xs font-semibold bg-[#5b5ce6] hover:bg-[#4b4cd6] disabled:opacity-60 text-white transition">
-                    ${S.busy ? '...' : (isReg ? tr('register') : tr('login'))}
-                  </button>
-                </form>
-
-                <div class="mt-4 flex items-center justify-between text-xs">
-                  <button type="button" onclick="S.authMode='forgot'; S.devResetToken=''; render();" class="text-[#5b5ce6] dark:text-indigo-400 hover:underline">${tr('forgotLink')}</button>
-                  <button type="button" onclick="S.authMode='reset'; render();" class="opacity-75 hover:opacity-100">${tr('resetLink')}</button>
-                </div>
-              ` : ''}
-
-              ${isForgot ? `
-                <h2 class="text-lg font-bold mb-1">${tr('forgotLink')}</h2>
-                <p class="text-xs opacity-70 mb-4">${tr('email')}</p>
-                <form onsubmit="Actions.submitForgot(event)" autocomplete="off" class="space-y-3.5">
-                  <input name="email" type="email" autocomplete="off" required placeholder="${tr('email')}" class="w-full px-3.5 py-2.5 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-sm" />
-                  <button type="submit" ${S.busy ? 'disabled' : ''} class="w-full py-2.5 rounded-lg text-xs font-semibold bg-[#5b5ce6] hover:bg-[#4b4cd6] disabled:opacity-60 text-white">${S.busy ? '...' : tr('sendCode')}</button>
-                </form>
-                ${S.devResetToken ? `<div class="mt-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs font-mono break-all">CODE: ${S.devResetToken}</div>` : ''}
-                <div class="mt-4 flex justify-between text-xs">
-                  <button type="button" onclick="S.authMode='login'; render();" class="opacity-75 hover:opacity-100">← ${tr('login')}</button>
-                  <button type="button" onclick="S.authMode='reset'; render();" class="text-[#5b5ce6] dark:text-indigo-400 hover:underline">${tr('resetLink')}</button>
-                </div>
-              ` : ''}
-
-              ${isReset ? `
-                <h2 class="text-lg font-bold mb-1">${tr('resetLink')}</h2>
-                <form onsubmit="Actions.submitReset(event)" autocomplete="off" class="space-y-3.5 mt-3">
-                  <input name="token" value="" autocomplete="off" required placeholder="${tr('resetTokenPh')}" class="w-full px-3.5 py-2.5 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-sm font-mono" />
-                  <input name="newPassword" type="password" autocomplete="new-password" required minlength="6" placeholder="${tr('newPass')}" class="w-full px-3.5 py-2.5 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-sm" />
-                  <button type="submit" ${S.busy ? 'disabled' : ''} class="w-full py-2.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white">${S.busy ? '...' : tr('saveNewPass')}</button>
-                </form>
-                <div class="mt-4">
-                  <button type="button" onclick="S.authMode='login'; render();" class="text-xs opacity-75 hover:opacity-100">← ${tr('login')}</button>
-                </div>
-              ` : ''}
-            </div>
-          </div>
-        </div>
       `;
     }
 
     function homeView() {
       const lr = S.lastResult;
       return `
-        <div class="max-w-5xl">
-          <div class="flex items-center gap-2 text-xs opacity-60 mb-4">
-            <span>${tr('courseTitle')}</span><span>/</span><span class="font-medium opacity-100">${tr('navQuizzes')}</span>
-          </div>
-          <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="space-y-1.5">
-              <div class="flex items-center gap-2 flex-wrap">
-                <h2 class="text-base font-bold">${tr('finalTitle')}</h2>
-                <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-rose-500/15 text-rose-500 dark:text-rose-400 border border-rose-500/30">${tr('finalExamBadge')}</span>
-              </div>
-              <div class="text-xs opacity-65">${tr('metaText')}</div>
+        <div class="max-w-3xl space-y-4">
+          <div class="rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold">${tr('examTitle')}</h1>
+              <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-[#5b5ce6]/15 text-[#5b5ce6] dark:text-indigo-300 border border-[#5b5ce6]/30">${tr('badge')}</span>
             </div>
-            <div class="flex items-center gap-2.5 shrink-0">
-              <button onclick="Actions.startFinal()" class="flex-1 sm:flex-initial px-4 py-2.5 sm:py-2 rounded-lg text-xs font-semibold bg-[#5b5ce6] hover:bg-[#4b4cd6] text-white transition">${tr('startFinal')}</button>
-              <button onclick="Actions.openMyResults()" class="flex-1 sm:flex-initial px-3.5 py-2.5 sm:py-2 rounded-lg text-xs font-semibold border border-[#d1d5db] dark:border-[#2a3146] hover:bg-gray-100 dark:hover:bg-white/5 transition">${tr('resultsBtn')}</button>
+
+            <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-200">
+              ${tr('emptyBank')}
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input
+                type="text"
+                value="${escapeHtml(S.studentName)}"
+                oninput="S.studentName=this.value; localStorage.setItem('qc_student_name', this.value);"
+                placeholder="${tr('studentNamePh')}"
+                class="flex-1 px-3.5 py-2.5 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-sm focus:outline-none focus:border-[#5b5ce6]"
+              />
+              <button onclick="Actions.startExam()" class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#5b5ce6] hover:bg-[#4b4cd6] text-white transition shrink-0">
+                ${tr('startExam')}
+              </button>
             </div>
           </div>
+
           ${lr ? `
-            <div class="mt-4 rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-4 flex items-center justify-between text-xs">
-              <div><span class="font-bold">${lr.title || tr('finalTitle')}:</span> ${fmtScore(lr.score)}/40 (${lr.percentage}%)</div>
+            <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-4 flex items-center justify-between text-xs">
+              <div><span class="font-bold">${escapeHtml(lr.student_name || 'Student')}:</span> ${fmtScore(lr.score)}/40 (${lr.percentage}%)</div>
               <button onclick="S.lastResult=null; render();" class="opacity-70 hover:opacity-100">✕</button>
             </div>
           ` : ''}
@@ -589,20 +363,20 @@
         <div class="max-w-4xl mx-auto space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2">
-              <span class="font-bold text-sm">${tr('finalTitle')}</span>
+              <span class="font-bold text-sm">${tr('examTitle')}</span>
               <span class="px-2 py-0.5 rounded font-mono bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30">${tr('violationsWord')}: ${vCount}/3</span>
             </div>
 
             <div class="flex items-center gap-2 flex-wrap">
               <span id="exam-timer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-[#d8dee9] dark:border-[#252b3d] bg-white dark:bg-[#121622] font-mono text-xs font-semibold">${formatTime(S.secondsLeft)}</span>
-              <span class="hidden sm:inline-block px-2.5 py-1 rounded-md bg-[#eef2f6] dark:bg-[#181d2b] font-semibold">${escapeHtml(S.user?.fullName || '')}</span>
-              <button onclick="Actions.finishExam(false)" class="px-3 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white font-semibold">${tr('finishBtn')}</button>
+              <span class="px-2.5 py-1 rounded-md bg-[#eef2f6] dark:bg-[#181d2b] font-semibold">${escapeHtml(S.attempt?.student_name || 'Student')}</span>
+              <button onclick="Actions.finishExam()" class="px-3 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white font-semibold">${tr('finishBtn')}</button>
             </div>
           </div>
 
           <div class="flex items-center justify-between sm:justify-end gap-3 text-xs">
             <span class="opacity-75 font-medium">${saved ? '✓ ' + tr('answerSavedAt') : tr('noAnswerYet')}</span>
-            <select onchange="S.idx=Number(this.value); render();" class="px-3 py-1.5 rounded-md border border-[#d1d5db] dark:border-[#2a3146] bg-white dark:bg-[#121622] font-mono font-semibold focus:outline-none">
+            <select onchange="S.idx=Number(this.value); render();" class="px-3 py-1.5 rounded-md border border-[#d1d5db] dark:border-[#2a3146] bg-white dark:bg-[#121622] font-mono font-semibold">
               ${S.questions.map((item, i) => `<option value="${i}" ${i === S.idx ? 'selected' : ''}>${item.number}</option>`).join('')}
             </select>
           </div>
@@ -679,53 +453,46 @@
       const pal = scorePalette(pct);
 
       return `
-        <div class="max-w-5xl mx-auto space-y-6">
-          <div class="flex items-center justify-center">
-            <button onclick="Actions.go('home')" class="inline-flex items-center gap-2 text-sm font-semibold opacity-90 hover:opacity-100">
-              <span>‹</span>
-              <span>Результаты квиза</span>
-            </button>
-          </div>
+        <div class="max-w-xl mx-auto rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-8 space-y-6 text-center">
+          <h2 class="text-xl sm:text-2xl font-bold">${escapeHtml(r.title || tr('examTitle'))}</h2>
+          <div class="text-xs opacity-70">${escapeHtml(r.student_name || 'Student')}</div>
 
-          <div class="max-w-xl mx-auto rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-9 space-y-6 text-center">
-            <h2 class="text-xl sm:text-2xl font-bold">${escapeHtml(r.title || tr('finalTitle'))}</h2>
-
-            <div class="rounded-xl border border-[#e5e7eb] dark:border-[#1e2433] bg-[#f9fafb] dark:bg-[#0b0e16] px-4 sm:px-6 py-7 sm:py-9 text-center space-y-3">
-              <div class="text-xs font-medium opacity-65">${tr('yourScore')}</div>
-              <div class="text-4xl sm:text-5xl font-bold font-mono tracking-tight ${pal.text}">${fmtScore(sc)}/40</div>
-              <div class="text-sm font-medium opacity-75">${pct}%</div>
-              <div class="max-w-md mx-auto pt-2">
-                <div class="w-full h-2.5 rounded-full bg-gray-200 dark:bg-[#232836] overflow-hidden">
-                  <div class="h-full rounded-full ${pal.bar} transition-all" style="width:${pct}%"></div>
-                </div>
+          <div class="rounded-xl border border-[#e5e7eb] dark:border-[#1e2433] bg-[#f9fafb] dark:bg-[#0b0e16] px-4 sm:px-6 py-7 space-y-3">
+            <div class="text-xs font-medium opacity-65">${tr('yourScore')}</div>
+            <div class="text-4xl sm:text-5xl font-bold font-mono tracking-tight ${pal.text}">${fmtScore(sc)}/40</div>
+            <div class="text-sm font-medium opacity-75">${pct}%</div>
+            <div class="max-w-md mx-auto pt-2">
+              <div class="w-full h-2.5 rounded-full bg-gray-200 dark:bg-[#232836] overflow-hidden">
+                <div class="h-full rounded-full ${pal.bar} transition-all" style="width:${pct}%"></div>
               </div>
             </div>
-
-            <div class="text-center text-xs opacity-65">${tr('onlyFinalShown')}</div>
           </div>
+
+          <button onclick="Actions.go('home')" class="px-5 py-2.5 rounded-lg text-xs font-semibold bg-[#5b5ce6] text-white">${tr('navExam')}</button>
+          <div class="text-xs opacity-65">${tr('onlyFinalShown')}</div>
         </div>
       `;
     }
 
-    function myResultsView() {
+    function resultsView() {
       return `
         <div class="max-w-5xl space-y-4">
-          <h2 class="text-xl font-bold">${tr('navMyResults')}</h2>
-          ${S.myResults.length === 0 ? `<div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-6 text-sm opacity-70">${tr('noResults')}</div>` : `
+          <h2 class="text-xl font-bold">${tr('navResults')}</h2>
+          ${S.results.length === 0 ? `<div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-6 text-sm opacity-70">${tr('noResults')}</div>` : `
             <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] overflow-x-auto">
               <table class="w-full text-left text-xs">
                 <thead><tr class="border-b border-[#e5e7eb] dark:border-[#232838] opacity-70">
-                  <th class="py-3 px-3 sm:px-4">${tr('quizCol')}</th>
+                  <th class="py-3 px-3 sm:px-4">${tr('userCol')}</th>
                   <th class="py-3 px-3 sm:px-4">${tr('startedCol')}</th>
                   <th class="py-3 px-3 sm:px-4">${tr('scoreCol')}</th>
                   <th class="py-3 px-3 sm:px-4">${tr('pctCol')}</th>
                 </tr></thead>
                 <tbody class="divide-y divide-[#e5e7eb] dark:divide-[#1e2333]">
-                  ${S.myResults.map(a => {
+                  ${S.results.map(a => {
                     const pal = scorePalette(a.percentage);
                     return `<tr>
-                      <td class="py-3 px-3 sm:px-4 font-medium">${tr('finalTitle')}</td>
-                      <td class="py-3 px-3 sm:px-4 font-mono opacity-75 whitespace-nowrap">${fmtDateTime(a.started_at)}</td>
+                      <td class="py-3 px-3 sm:px-4 font-semibold">${escapeHtml(a.student_name || 'Student')}</td>
+                      <td class="py-3 px-3 sm:px-4 font-mono opacity-75 whitespace-nowrap">${fmtDateTime(a.finished_at || a.started_at)}</td>
                       <td class="py-3 px-3 sm:px-4 font-mono font-bold whitespace-nowrap ${pal.text}">${fmtScore(a.score)} / 40 ${tr('ptsUnit')}</td>
                       <td class="py-3 px-3 sm:px-4 font-mono ${pal.text}">${a.percentage}%</td>
                     </tr>`;
@@ -742,27 +509,29 @@
       return `
         <div class="max-w-5xl space-y-4">
           <h2 class="text-xl font-bold">${tr('navLeaderboard')}</h2>
-          <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead><tr class="border-b border-[#e5e7eb] dark:border-[#232838] opacity-70">
-                <th class="py-3 px-3 sm:px-4">#</th>
-                <th class="py-3 px-3 sm:px-4">${tr('userCol')}</th>
-                <th class="py-3 px-3 sm:px-4">${tr('scoreCol')}</th>
-                <th class="py-3 px-3 sm:px-4">${tr('pctCol')}</th>
-              </tr></thead>
-              <tbody class="divide-y divide-[#e5e7eb] dark:divide-[#1e2333]">
-                ${S.leaderboard.map((row, i) => {
-                  const pal = scorePalette(row.best_percentage);
-                  return `<tr>
-                    <td class="py-3 px-3 sm:px-4">${medalBadge(i + 1)}</td>
-                    <td class="py-3 px-3 sm:px-4 font-semibold">${escapeHtml(row.full_name)}</td>
-                    <td class="py-3 px-3 sm:px-4 font-mono font-bold whitespace-nowrap ${pal.text}">${fmtScore(row.best_score)} / 40 ${tr('ptsUnit')}</td>
-                    <td class="py-3 px-3 sm:px-4 font-mono ${pal.text}">${row.best_percentage}%</td>
-                  </tr>`;
-                }).join('')}
-              </tbody>
-            </table>
-          </div>
+          ${S.leaderboard.length === 0 ? `<div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-6 text-sm opacity-70">${tr('noResults')}</div>` : `
+            <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead><tr class="border-b border-[#e5e7eb] dark:border-[#232838] opacity-70">
+                  <th class="py-3 px-3 sm:px-4">#</th>
+                  <th class="py-3 px-3 sm:px-4">${tr('userCol')}</th>
+                  <th class="py-3 px-3 sm:px-4">${tr('scoreCol')}</th>
+                  <th class="py-3 px-3 sm:px-4">${tr('pctCol')}</th>
+                </tr></thead>
+                <tbody class="divide-y divide-[#e5e7eb] dark:divide-[#1e2333]">
+                  ${S.leaderboard.map((row, i) => {
+                    const pal = scorePalette(row.best_percentage);
+                    return `<tr>
+                      <td class="py-3 px-3 sm:px-4">${medalBadge(i + 1)}</td>
+                      <td class="py-3 px-3 sm:px-4 font-semibold">${escapeHtml(row.student_name || 'Student')}</td>
+                      <td class="py-3 px-3 sm:px-4 font-mono font-bold whitespace-nowrap ${pal.text}">${fmtScore(row.best_score)} / 40 ${tr('ptsUnit')}</td>
+                      <td class="py-3 px-3 sm:px-4 font-mono ${pal.text}">${row.best_percentage}%</td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
         </div>
       `;
     }
@@ -778,7 +547,7 @@
               <input value="${escapeHtml(f.authorLabel)}" oninput="S.feedbackForm.authorLabel=this.value" class="w-full px-3.5 py-2 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d]" />
             </div>
             <div>
-              <label class="block font-medium mb-1">${tr('qOverall')} (${tr('scaleHint')})</label>
+              <label class="block font-medium mb-1">${tr('qOverall')}</label>
               <div class="flex gap-2">
                 ${[1, 2, 3, 4, 5].map(n => `<button type="button" onclick="S.feedbackForm.overallRating=${n}; render();" class="w-9 h-9 rounded-lg font-bold border ${f.overallRating === n ? 'bg-[#5b5ce6] text-white border-[#5b5ce6]' : 'border-[#d1d5db] dark:border-[#252b3d]'}">${n}</button>`).join('')}
               </div>
@@ -796,81 +565,9 @@
       `;
     }
 
-    function guideView() {
-      const sec = GUIDE_SECTIONS.find(s => s.id === S.guideSectionId) || GUIDE_SECTIONS[0];
-      return `
-        <div class="max-w-5xl grid grid-cols-1 md:grid-cols-4 gap-4 sm:gap-5">
-          <div class="flex md:flex-col gap-1.5 overflow-x-auto pb-1">
-            ${GUIDE_SECTIONS.map(s => `<button onclick="S.guideSectionId='${s.id}'; render();" class="shrink-0 text-left px-3 py-2 rounded-lg text-xs font-medium ${s.id === sec.id ? 'bg-[#5b5ce6] text-white' : 'hover:bg-gray-100 dark:hover:bg-white/5 opacity-80'}">${s.title}</button>`).join('')}
-          </div>
-          <div class="md:col-span-3 rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-6">${sec.body}</div>
-        </div>
-      `;
-    }
-
-    function coursesView() {
-      return `
-        <div class="max-w-4xl space-y-4">
-          <div><h2 class="text-xl font-bold">${tr('coursesTitle')}</h2><p class="text-xs opacity-70">${tr('coursesSub')}</p></div>
-          <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 flex items-center justify-between gap-3">
-            <div><div class="font-bold">${tr('courseTitle')} <span class="font-mono text-xs opacity-60">${tr('courseCode')}</span></div><div class="text-xs opacity-65 mt-0.5">${tr('selectedNow')}</div></div>
-            <button onclick="Actions.go('home')" class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#5b5ce6] text-white shrink-0">${tr('openCourse')}</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function profileView() {
-      const u = S.user || {};
-      return `
-        <div class="max-w-2xl space-y-5">
-          <div class="rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-6">
-            <h2 class="text-xl font-bold mb-2">${tr('profileTitle')}</h2>
-            <div class="text-sm font-semibold">${escapeHtml(u.fullName || '')}</div>
-            <div class="text-xs opacity-70 break-all">@${escapeHtml(u.username || '')} · ${escapeHtml(u.email || '')}</div>
-          </div>
-          <div class="rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-6">
-            <h3 class="text-base font-bold mb-1">${tr('changePassTitle')}</h3>
-            <p class="text-xs opacity-70 mb-4">${tr('changePassSub')}</p>
-            <form onsubmit="Actions.changePassword(event)" autocomplete="off" class="space-y-3 text-xs">
-              <input name="cur" type="password" autocomplete="off" required placeholder="${tr('curPass')}" class="w-full px-3.5 py-2.5 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d]" />
-              <input name="next" type="password" autocomplete="new-password" required minlength="6" placeholder="${tr('newPass')}" class="w-full px-3.5 py-2.5 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d]" />
-              <input name="rep" type="password" autocomplete="new-password" required minlength="6" placeholder="${tr('repPass')}" class="w-full px-3.5 py-2.5 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d]" />
-              <button type="submit" class="px-4 py-2.5 rounded-lg font-semibold bg-[#5b5ce6] text-white">${tr('savePass')}</button>
-            </form>
-          </div>
-        </div>
-      `;
-    }
-
-    function adminView() {
-      return `
-        <div class="max-w-5xl space-y-5">
-          <h2 class="text-xl font-bold">${tr('admin')}</h2>
-          <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead><tr class="border-b border-[#e5e7eb] dark:border-[#232838] opacity-70">
-                <th class="py-2.5 px-3">ID</th><th class="py-2.5 px-3">${tr('fullName')}</th><th class="py-2.5 px-3">${tr('username')}</th><th class="py-2.5 px-3">${tr('email')}</th><th class="py-2.5 px-3">Logins</th><th class="py-2.5 px-3">Attempts</th>
-              </tr></thead>
-              <tbody class="divide-y divide-[#e5e7eb] dark:divide-[#1e2333]">
-                ${S.adminUsers.map(u => `<tr><td class="py-2 px-3 font-mono">${u.id}</td><td class="py-2 px-3">${escapeHtml(u.full_name)}</td><td class="py-2 px-3">${escapeHtml(u.username)}</td><td class="py-2 px-3 opacity-75">${escapeHtml(u.email)}</td><td class="py-2 px-3 font-mono">${u.login_count}</td><td class="py-2 px-3 font-mono">${u.attempts_count}</td></tr>`).join('')}
-              </tbody>
-            </table>
-          </div>
-          <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-4 space-y-1.5 text-xs font-mono max-h-72 overflow-y-auto">
-            ${S.adminLogs.map(l => `<div>[${fmtDateTime(l.created_at)}] ${escapeHtml(l.event_type)} · ${escapeHtml(l.username)} · ${escapeHtml(l.details || '')}</div>`).join('')}
-          </div>
-        </div>
-      `;
-    }
-
     function render() {
       applyTheme();
       const root = document.getElementById('app');
-      if (S.view === 'auth') {
-        root.innerHTML = authView();
-        return;
-      }
       if (S.view === 'exam') {
         root.innerHTML = `<main class="flex-1 p-4 sm:p-6 lg:p-8 w-full">${examView()}</main>`;
         return;
@@ -879,13 +576,9 @@
       let content = '';
       if (S.view === 'home') content = homeView();
       else if (S.view === 'result') content = resultView();
-      else if (S.view === 'my-results') content = myResultsView();
+      else if (S.view === 'results') content = resultsView();
       else if (S.view === 'leaderboard') content = leaderboardView();
       else if (S.view === 'feedback') content = feedbackView();
-      else if (S.view === 'guide') content = guideView();
-      else if (S.view === 'courses') content = coursesView();
-      else if (S.view === 'profile') content = profileView();
-      else if (S.view === 'admin') content = adminView();
       else content = homeView();
 
       root.innerHTML = `
@@ -898,86 +591,31 @@
     }
 
     const Actions = {
-      setLang(l) { S.lang = l; localStorage.setItem('qc_f_lang', l); render(); },
+      setLang(l) { S.lang = l; localStorage.setItem('qc_lang', l); render(); },
       toggleTheme() { S.theme = S.theme === 'dark' ? 'light' : 'dark'; applyTheme(); render(); },
-      toggleSidebar() { S.sidebarCollapsed = !S.sidebarCollapsed; localStorage.setItem('qc_f_sb', S.sidebarCollapsed ? '1' : '0'); render(); },
       go(v) { if (S.view === 'exam' && v !== 'exam') stopTimer(); S.view = v; render(); },
 
-      async submitAuth(e) {
-        e.preventDefault();
-        if (S.busy) return;
-        S.busy = true; render();
-        const fd = new FormData(e.target);
+      async startExam() {
         try {
-          const isReg = S.authMode === 'register';
-          const d = isReg
-            ? await api('/api/auth/register', 'POST', { fullName: fd.get('fullName'), username: fd.get('username'), email: fd.get('email'), password: fd.get('password') })
-            : await api('/api/auth/login', 'POST', { login: fd.get('login'), password: fd.get('password') });
-          S.token = d.token; localStorage.setItem('qc_f_token', d.token); S.user = d.user; S.view = 'home';
-          render();
-        } catch (err) { toast(err.message, 'error'); }
-        finally { S.busy = false; render(); }
-      },
-
-      async submitForgot(e) {
-        e.preventDefault();
-        if (S.busy) return;
-        S.busy = true; render();
-        const fd = new FormData(e.target);
-        try {
-          const d = await api('/api/auth/forgot-password', 'POST', { email: fd.get('email') });
-          S.devResetToken = d.devToken || '';
-          toast(d.message, 'success');
-          S.authMode = 'reset';
-        } catch (err) { toast(err.message, 'error'); }
-        finally { S.busy = false; render(); }
-      },
-
-      async submitReset(e) {
-        e.preventDefault();
-        if (S.busy) return;
-        S.busy = true; render();
-        const fd = new FormData(e.target);
-        try {
-          const d = await api('/api/auth/reset-password', 'POST', { token: String(fd.get('token') || '').trim(), newPassword: fd.get('newPassword') });
-          S.token = d.token; localStorage.setItem('qc_f_token', d.token); S.user = d.user; S.devResetToken = ''; S.view = 'home';
-          toast(tr('passChanged'), 'success');
-        } catch (err) { toast(err.message, 'error'); }
-        finally { S.busy = false; render(); }
-      },
-
-      async changePassword(e) {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        if (fd.get('next') !== fd.get('rep')) return toast(tr('passMismatch'), 'error');
-        try {
-          await api('/api/auth/change-password', 'POST', { currentPassword: fd.get('cur'), newPassword: fd.get('next') });
-          toast(tr('passChanged'), 'success');
-          e.target.reset();
-        } catch (err) { toast(err.message, 'error'); }
-      },
-
-      async logout() {
-        stopTimer();
-        try { await api('/api/auth/logout', 'POST'); } catch (_) {}
-        S.token = ''; S.user = null; localStorage.removeItem('qc_f_token'); S.view = 'auth'; S.authMode = 'login';
-        render();
-      },
-
-      async startFinal() {
-        if (!S.user) { toast(tr('needAuth'), 'error'); S.authMode = 'login'; S.view = 'auth'; return render(); }
-        try {
-          const startData = await api('/api/attempts/start', 'POST', { quizId: 'csci2104-final' });
+          const startData = await api('/api/attempts/start', 'POST', {
+            studentName: S.studentName,
+            quizId: 'lecture-exam'
+          });
           S.questions = startData.questions || [];
           S.maxScore = 40;
           S.attempt = startData.attempt;
-          S.idx = 0; S.answers = {}; S.savedMap = {}; S.view = 'exam';
+          S.idx = 0;
+          S.answers = {};
+          S.savedMap = {};
+          S.view = 'exam';
           startTimer();
           if (window.innerWidth >= 768 && document.documentElement.requestFullscreen) {
             document.documentElement.requestFullscreen().catch(() => {});
           }
           render();
-        } catch (err) { toast(err.message, 'error'); }
+        } catch (err) {
+          toast(err.message, 'error');
+        }
       },
 
       pickMcq(qId, opt) { S.answers[qId] = opt; S.savedMap[qId] = false; render(); },
@@ -989,33 +627,41 @@
         render();
       },
 
-      async finishExam(autoByTime = false) {
+      async finishExam() {
         if (!S.attempt) return;
         stopTimer();
         try {
           const d = await api(`/api/attempts/${S.attempt.id}/finish`, 'POST', { answers: S.answers });
           try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
-          S.lastResult = { ...d.attempt, max_score: 40, title: tr('finalTitle') };
-          S.attempt = null; S.view = 'result';
+          S.lastResult = { ...d.attempt, max_score: 40, title: tr('examTitle') };
+          S.attempt = null;
+          S.view = 'result';
           render();
-        } catch (err) { toast(err.message, 'error'); }
+        } catch (err) {
+          toast(err.message, 'error');
+        }
       },
 
-      async openMyResults() {
-        if (!S.user) { toast(tr('needAuth'), 'error'); return; }
+      async openResults() {
         try {
-          const d = await api('/api/my-results');
-          S.myResults = d.attempts || [];
-          S.view = 'my-results'; render();
-        } catch (err) { toast(err.message, 'error'); }
+          const d = await api('/api/results');
+          S.results = d.attempts || [];
+          S.view = 'results';
+          render();
+        } catch (err) {
+          toast(err.message, 'error');
+        }
       },
 
       async openLeaderboard() {
         try {
           const d = await api('/api/leaderboard');
           S.leaderboard = d.leaderboard || [];
-          S.view = 'leaderboard'; render();
-        } catch (err) { toast(err.message, 'error'); }
+          S.view = 'leaderboard';
+          render();
+        } catch (err) {
+          toast(err.message, 'error');
+        }
       },
 
       async submitFeedback(e) {
@@ -1024,32 +670,16 @@
           await api('/api/feedback', 'POST', S.feedbackForm);
           toast(tr('feedbackSent'), 'success');
           S.feedbackForm = { authorLabel: '', overallRating: 5, usabilityRating: 5, techIssues: false, comment: '' };
-          S.view = 'home'; render();
-        } catch (err) { toast(err.message, 'error'); }
-      },
-
-      async openAdmin() {
-        try {
-          const [u, l] = await Promise.all([api('/api/admin/users'), api('/api/admin/logs')]);
-          S.adminUsers = u.users || []; S.adminLogs = l.logs || [];
-          S.view = 'admin'; render();
-        } catch (err) { toast(err.message, 'error'); }
+          S.view = 'home';
+          render();
+        } catch (err) {
+          toast(err.message, 'error');
+        }
       }
     };
 
-    document.addEventListener('click', () => {
-      if (S.profileMenuOpen) { S.profileMenuOpen = false; render(); }
-    });
-
-    (async () => {
-      applyTheme();
-      try {
-        const me = await api('/api/auth/me');
-        S.user = me.user || null;
-        if (S.user) S.view = 'home';
-      } catch (_) {}
-      render();
-    })();
+    applyTheme();
+    render();
   </script>
 </body>
 </html>
