@@ -25,7 +25,7 @@ const db = new Database(DB_PATH);
 db.exec(`
   CREATE TABLE IF NOT EXISTS exam_attempts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    student_name TEXT NOT NULL DEFAULT 'Student',
+    student_name TEXT NOT NULL,
     quiz_id TEXT NOT NULL,
     question_ids_json TEXT NOT NULL DEFAULT '[]',
     violations_count INTEGER NOT NULL DEFAULT 0,
@@ -76,8 +76,10 @@ function restoreFromBackupIfEmpty() {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     for (const a of raw.attempts) {
+      const name = String(a.student_name || '').trim();
+      if (!name) continue;
       ins.run([
-        a.student_name || 'Student',
+        name,
         a.quiz_id || 'datebase-final-1-12',
         a.question_ids_json || '[]',
         Number(a.violations_count || 0),
@@ -101,7 +103,7 @@ function isOwnerName(name) {
   return String(name || '').trim() === ADMIN_NICKNAME;
 }
 
-// Банк из 1260+ вопросов по всем лекциям 1-12 (в тексте вопроса указывается только сам вопрос)
+// Банк из 1260+ вопросов по всем лекциям 1-12 (строго: 30 MCQ, 10 SHORT_ANSWER, 15 FILL_BLANK на экзамен)
 function buildQuestionBank(targetCount = 1260) {
   const bank = [];
   let nextId = 1;
@@ -117,111 +119,62 @@ function buildQuestionBank(targetCount = 1260) {
     });
   };
 
-  const coreQuestions = [
-    { t: 'MCQ', q: 'Who introduced the relational data model in 1970 in "A Relational Model of Data for Large Shared Data Banks"?', opts: { a: 'E. F. Codd', b: 'Jim Gray', c: 'Michael Stonebraker', d: 'Donald Knuth' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which level of data abstraction hides physical storage details and indexing structures?', opts: { a: 'Logical level', b: 'Physical level', c: 'Hardware level', d: 'Binary level' }, ans: 'a' },
-    { t: 'MCQ', q: 'What does Physical Data Independence mean?', opts: { a: 'Changing physical schema without changing logical schema', b: 'Running SQL without a DBMS', c: 'Disabling indexes across all tables', d: 'Converting SQL into assembly manually' }, ans: 'a' },
-    { t: 'SHORT_ANSWER', q: 'Which SQL sublanguage defines database schemas (CREATE, ALTER, DROP)? Write the acronym.', opts: null, ans: 'DDL' },
-    { t: 'SHORT_ANSWER', q: 'Which SQL sublanguage manipulates data inside tables (INSERT, UPDATE, DELETE)? Write the acronym.', opts: null, ans: 'DML' },
-    { t: 'MCQ', q: 'Which SQL statement removes an entire database along with its catalog entries and data directory?', opts: { a: 'DROP DATABASE', b: 'DELETE DATABASE', c: 'TRUNCATE DATABASE', d: 'REMOVE DATABASE' }, ans: 'a' },
-    { t: 'MCQ', q: 'How many bytes does the integer data type occupy in PostgreSQL?', opts: { a: '4', b: '2', c: '8', d: '16' }, ans: 'a' },
-    { t: 'MCQ', q: 'How many bytes does the smallint data type occupy in PostgreSQL?', opts: { a: '2', b: '4', c: '8', d: '16' }, ans: 'a' },
-    { t: 'MCQ', q: 'How many bytes does the bigint data type occupy in PostgreSQL?', opts: { a: '8', b: '4', c: '2', d: '16' }, ans: 'a' },
-    { t: 'FILL_BLANK', q: 'Fill in the missing keywords for adding a column and dropping a table:', opts: null, ans: { b1: 'ADD COLUMN', b2: 'DROP TABLE' }, code: 'ALTER TABLE distributors (1) address varchar(30);\n(2) films CASCADE;' },
-    { t: 'MCQ', q: 'What is the maximum standard identifier length in bytes in PostgreSQL?', opts: { a: '63', b: '32', c: '128', d: '255' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which DML clause returns modified or deleted rows directly from the statement?', opts: { a: 'RETURNING', b: 'OUTPUTTING', c: 'FETCHING', d: 'YIELDING' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which SQL keyword removes duplicate rows from a SELECT result?', opts: { a: 'DISTINCT', b: 'UNIQUE_ROWS', c: 'NODUP', d: 'COMPACT' }, ans: 'a' },
-    { t: 'MCQ', q: 'What does the HAVING clause filter compared to WHERE?', opts: { a: 'Groups after GROUP BY aggregation', b: 'Individual rows before FROM', c: 'Only text columns', d: 'Only B-tree indexes' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which set operator has higher precedence in A UNION B INTERSECT C?', opts: { a: 'INTERSECT', b: 'UNION', c: 'Equal precedence left-to-right only', d: 'Depends on table order' }, ans: 'a' },
-    { t: 'MCQ', q: 'What is the result of TRUE AND NULL in SQL three-valued logic?', opts: { a: 'NULL', b: 'TRUE', c: 'FALSE', d: 'ERROR' }, ans: 'a' },
-    { t: 'MCQ', q: 'What is the result of FALSE AND NULL in SQL three-valued logic?', opts: { a: 'FALSE', b: 'NULL', c: 'TRUE', d: 'ERROR' }, ans: 'a' },
-    { t: 'MCQ', q: 'What is the result of TRUE OR NULL in SQL three-valued logic?', opts: { a: 'TRUE', b: 'NULL', c: 'FALSE', d: 'ERROR' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which function returns the first non-NULL argument from a list?', opts: { a: 'COALESCE', b: 'NULLIF', c: 'GREATEST', d: 'LEAST' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which constraint enforces both uniqueness and non-NULL values?', opts: { a: 'PRIMARY KEY', b: 'UNIQUE without NOT NULL', c: 'DEFAULT', d: 'CHECK (false)' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which referential action prevents deleting a parent row when referencing child rows exist?', opts: { a: 'ON DELETE RESTRICT', b: 'ON DELETE CASCADE', c: 'SET DEFAULT', d: 'ALLOW ORPHAN' }, ans: 'a' },
-    { t: 'MCQ', q: 'How many rows does a CROSS JOIN return between tables of size N and M?', opts: { a: 'N * M', b: 'N + M', c: 'max(N, M)', d: 'min(N, M)' }, ans: 'a' },
-    { t: 'MCQ', q: 'In a LEFT JOIN, when is a condition in ON evaluated compared to WHERE?', opts: { a: 'ON is evaluated during joining, WHERE filters after joining', b: 'There is no difference', c: 'WHERE runs before FROM', d: 'ON deletes rows from the left table' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which index type is created by default in PostgreSQL when running CREATE INDEX?', opts: { a: 'B-tree', b: 'Hash', c: 'GIN', d: 'BRIN' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which index type only supports simple equality (=) comparisons?', opts: { a: 'Hash', b: 'B-tree', c: 'GiST', d: 'SP-GiST' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which CHECK OPTION mode checks conditions of the current view and all underlying views?', opts: { a: 'CASCADED', b: 'LOCAL', c: 'SHALLOW', d: 'DIRECT' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which command refreshes a materialized view while allowing concurrent reads (with a unique index)?', opts: { a: 'REFRESH MATERIALIZED VIEW CONCURRENTLY', b: 'RELOAD VIEW', c: 'UPDATE MATERIALIZED VIEW', d: 'SYNC VIEW' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which parameter mode passes a value into a function and returns an updated value back?', opts: { a: 'INOUT', b: 'ONLY_IN', c: 'STATIC', d: 'VOID_OUT' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which keyword allows a function to accept a variable number of arguments of one type as an array?', opts: { a: 'VARIADIC', b: 'PARAMS', c: 'SPREAD', d: 'MULTI' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which ACID property guarantees that a transaction executes all-or-nothing?', opts: { a: 'Atomicity', b: 'Consistency', c: 'Isolation', d: 'Durability' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which command rolls back work to an earlier point inside a transaction without aborting the whole transaction?', opts: { a: 'ROLLBACK TO SAVEPOINT', b: 'DROP TRANSACTION', c: 'RESET DATABASE', d: 'UNDO ALL' }, ans: 'a' },
-    { t: 'MCQ', q: 'Which keyword introduces a Common Table Expression (CTE)?', opts: { a: 'WITH', b: 'CTE', c: 'TEMP_TABLE', d: 'DEFINE' }, ans: 'a' },
-    { t: 'MCQ', q: 'How does a window function differ from GROUP BY?', opts: { a: 'It does not collapse rows into a single output row per group', b: 'It cannot use OVER ()', c: 'It always returns zero rows', d: 'It drops the source table' }, ans: 'a' },
-    { t: 'MCQ', q: 'What must a recursive CTE include to prevent infinite loops?', opts: { a: 'A base case and a termination condition', b: 'A DROP TABLE statement', c: 'A disabled index', d: 'A mandatory LIMIT 0' }, ans: 'a' }
+  const baseMcq = [
+    { q: 'Who introduced the relational data model in 1970 in "A Relational Model of Data for Large Shared Data Banks"?', opts: { a: 'E. F. Codd', b: 'Jim Gray', c: 'Michael Stonebraker', d: 'Donald Knuth' }, ans: 'a' },
+    { q: 'Which level of data abstraction hides physical storage details and indexing structures?', opts: { a: 'Logical level', b: 'Physical level', c: 'Hardware level', d: 'Binary level' }, ans: 'a' },
+    { q: 'What does Physical Data Independence mean?', opts: { a: 'Changing physical schema without changing logical schema', b: 'Running SQL without a DBMS', c: 'Disabling indexes across all tables', d: 'Converting SQL into assembly manually' }, ans: 'a' },
+    { q: 'Which SQL statement removes an entire database along with its catalog entries and data directory?', opts: { a: 'DROP DATABASE', b: 'DELETE DATABASE', c: 'TRUNCATE DATABASE', d: 'REMOVE DATABASE' }, ans: 'a' },
+    { q: 'How many bytes does the integer data type occupy in PostgreSQL?', opts: { a: '4', b: '2', c: '8', d: '16' }, ans: 'a' },
+    { q: 'How many bytes does the smallint data type occupy in PostgreSQL?', opts: { a: '2', b: '4', c: '8', d: '16' }, ans: 'a' },
+    { q: 'How many bytes does the bigint data type occupy in PostgreSQL?', opts: { a: '8', b: '4', c: '2', d: '16' }, ans: 'a' },
+    { q: 'What is the maximum standard identifier length in bytes in PostgreSQL?', opts: { a: '63', b: '32', c: '128', d: '255' }, ans: 'a' },
+    { q: 'Which DML clause returns modified or deleted rows directly from the statement?', opts: { a: 'RETURNING', b: 'OUTPUTTING', c: 'FETCHING', d: 'YIELDING' }, ans: 'a' },
+    { q: 'Which SQL keyword removes duplicate rows from a SELECT result?', opts: { a: 'DISTINCT', b: 'UNIQUE_ROWS', c: 'NODUP', d: 'COMPACT' }, ans: 'a' },
+    { q: 'What does the HAVING clause filter compared to WHERE?', opts: { a: 'Groups after GROUP BY aggregation', b: 'Individual rows before FROM', c: 'Only text columns', d: 'Only B-tree indexes' }, ans: 'a' },
+    { q: 'Which set operator has higher precedence in A UNION B INTERSECT C?', opts: { a: 'INTERSECT', b: 'UNION', c: 'Equal precedence left-to-right only', d: 'Depends on table order' }, ans: 'a' },
+    { q: 'What is the result of TRUE AND NULL in SQL three-valued logic?', opts: { a: 'NULL', b: 'TRUE', c: 'FALSE', d: 'ERROR' }, ans: 'a' },
+    { q: 'What is the result of FALSE AND NULL in SQL three-valued logic?', opts: { a: 'FALSE', b: 'NULL', c: 'TRUE', d: 'ERROR' }, ans: 'a' },
+    { q: 'What is the result of TRUE OR NULL in SQL three-valued logic?', opts: { a: 'TRUE', b: 'NULL', c: 'FALSE', d: 'ERROR' }, ans: 'a' },
+    { q: 'Which function returns the first non-NULL argument from a list?', opts: { a: 'COALESCE', b: 'NULLIF', c: 'GREATEST', d: 'LEAST' }, ans: 'a' },
+    { q: 'Which constraint enforces both uniqueness and non-NULL values?', opts: { a: 'PRIMARY KEY', b: 'UNIQUE without NOT NULL', c: 'DEFAULT', d: 'CHECK (false)' }, ans: 'a' },
+    { q: 'Which referential action prevents deleting a parent row when referencing child rows exist?', opts: { a: 'ON DELETE RESTRICT', b: 'ON DELETE CASCADE', c: 'SET DEFAULT', d: 'ALLOW ORPHAN' }, ans: 'a' },
+    { q: 'How many rows does a CROSS JOIN return between tables of size N and M?', opts: { a: 'N * M', b: 'N + M', c: 'max(N, M)', d: 'min(N, M)' }, ans: 'a' },
+    { q: 'In a LEFT JOIN, when is a condition in ON evaluated compared to WHERE?', opts: { a: 'ON is evaluated during joining, WHERE filters after joining', b: 'There is no difference', c: 'WHERE runs before FROM', d: 'ON deletes rows from the left table' }, ans: 'a' },
+    { q: 'Which index type is created by default in PostgreSQL when running CREATE INDEX?', opts: { a: 'B-tree', b: 'Hash', c: 'GIN', d: 'BRIN' }, ans: 'a' },
+    { q: 'Which index type only supports simple equality (=) comparisons?', opts: { a: 'Hash', b: 'B-tree', c: 'GiST', d: 'SP-GiST' }, ans: 'a' },
+    { q: 'Which CHECK OPTION mode checks conditions of the current view and all underlying views?', opts: { a: 'CASCADED', b: 'LOCAL', c: 'SHALLOW', d: 'DIRECT' }, ans: 'a' },
+    { q: 'Which command refreshes a materialized view while allowing concurrent reads (with a unique index)?', opts: { a: 'REFRESH MATERIALIZED VIEW CONCURRENTLY', b: 'RELOAD VIEW', c: 'UPDATE MATERIALIZED VIEW', d: 'SYNC VIEW' }, ans: 'a' },
+    { q: 'Which parameter mode passes a value into a function and returns an updated value back?', opts: { a: 'INOUT', b: 'ONLY_IN', c: 'STATIC', d: 'VOID_OUT' }, ans: 'a' },
+    { q: 'Which keyword allows a function to accept a variable number of arguments of one type as an array?', opts: { a: 'VARIADIC', b: 'PARAMS', c: 'SPREAD', d: 'MULTI' }, ans: 'a' },
+    { q: 'Which ACID property guarantees that a transaction executes all-or-nothing?', opts: { a: 'Atomicity', b: 'Consistency', c: 'Isolation', d: 'Durability' }, ans: 'a' },
+    { q: 'Which command rolls back work to an earlier point inside a transaction without aborting the whole transaction?', opts: { a: 'ROLLBACK TO SAVEPOINT', b: 'DROP TRANSACTION', c: 'RESET DATABASE', d: 'UNDO ALL' }, ans: 'a' },
+    { q: 'Which keyword introduces a Common Table Expression (CTE)?', opts: { a: 'WITH', b: 'CTE', c: 'TEMP_TABLE', d: 'DEFINE' }, ans: 'a' },
+    { q: 'How does a window function differ from GROUP BY?', opts: { a: 'It does not collapse rows into a single output row per group', b: 'It cannot use OVER ()', c: 'It always returns zero rows', d: 'It drops the source table' }, ans: 'a' }
   ];
 
-  for (const item of coreQuestions) {
-    addQ(item.t, item.q, item.opts, item.ans, item.code || '');
-  }
+  const baseShort = [
+    { q: 'Which SQL sublanguage defines database schemas (CREATE, ALTER, DROP)? Write the acronym.', ans: 'DDL' },
+    { q: 'Which SQL sublanguage manipulates data inside tables (INSERT, UPDATE, DELETE)? Write the acronym.', ans: 'DML' }
+  ];
+
+  const baseBlanks = [
+    { q: 'Fill in the missing keywords for adding a column and dropping a table:', ans: { b1: 'ADD COLUMN', b2: 'DROP TABLE' }, code: 'ALTER TABLE distributors (1) address varchar(30);\n(2) films CASCADE;' },
+    { q: 'Fill in the missing keywords for creating and dropping a view:', ans: { b1: 'CREATE VIEW', b2: 'DROP VIEW' }, code: '(1) sales_summary AS SELECT 1 AS ok;\n(2) IF EXISTS sales_summary;' },
+    { q: 'Fill in the missing keywords for starting and committing a transaction:', ans: { b1: 'BEGIN', b2: 'COMMIT' }, code: '(1);\nUPDATE accounts SET balance = balance - 10;\n(2);' }
+  ];
+
+  for (const m of baseMcq) addQ('MCQ', m.q, m.opts, m.ans);
+  for (const s of baseShort) addQ('SHORT_ANSWER', s.q, null, s.ans);
+  for (const b of baseBlanks) addQ('FILL_BLANK', b.q, null, b.ans, b.code);
 
   let idx = 0;
   while (bank.length < targetCount) {
     idx++;
-    const mod = idx % 6;
+    const mod = idx % 5;
 
     if (mod === 1) {
-      const a = 10 + (idx % 45);
-      const b = 3 + (idx % 9);
-      const rem = a % b;
-      addQ(
-        'SHORT_ANSWER',
-        `What is the remainder of (${a} % ${b}) in SQL?`,
-        null,
-        String(rem),
-        `SELECT ${a} % ${b};`
-      );
-    } else if (mod === 2) {
-      const x = 10 + (idx % 35);
-      const y = 15 + (idx % 45);
-      const total = x + y;
-      addQ(
-        'SHORT_ANSWER',
-        `Given total_a = ${x} and total_b = ${y}, what is total_a + total_b?`,
-        null,
-        String(total),
-        `SELECT ${x} + ${y} AS total;`
-      );
-    } else if (mod === 3) {
-      const startBal = 100 + (idx % 250);
-      const step1 = 15 + (idx % 40);
-      const step2 = 25 + (idx % 50);
-      const afterSp = startBal - step1;
-      addQ(
-        'SHORT_ANSWER',
-        `Balance starts at ${startBal}. Subtract ${step1}, set SAVEPOINT sp1, subtract ${step2}, execute ROLLBACK TO SAVEPOINT sp1, then COMMIT. What is the final balance?`,
-        null,
-        String(afterSp),
-        `BEGIN;\nUPDATE acc SET balance = balance - ${step1};\nSAVEPOINT sp1;\nUPDATE acc SET balance = balance - ${step2};\nROLLBACK TO SAVEPOINT sp1;\nCOMMIT;`
-      );
-    } else if (mod === 4) {
-      const nRows = 2 + (idx % 7);
-      const mRows = 3 + (idx % 6);
-      const prod = nRows * mRows;
-      addQ(
-        'SHORT_ANSWER',
-        `Table A has ${nRows} rows and table B has ${mRows} rows. How many rows does A CROSS JOIN B return?`,
-        null,
-        String(prod),
-        `SELECT COUNT(*) FROM a CROSS JOIN b;`
-      );
-    } else if (mod === 5) {
-      const startN = 1 + (idx % 5);
-      const limitN = startN + 3 + (idx % 5);
-      const cnt = limitN - startN + 1;
-      addQ(
-        'SHORT_ANSWER',
-        `A recursive CTE starts with n = ${startN} and increments n + 1 while n < ${limitN}. How many rows are produced in total?`,
-        null,
-        String(cnt),
-        `WITH RECURSIVE seq AS (\n  SELECT ${startN} AS n\n  UNION ALL\n  SELECT n + 1 FROM seq WHERE n < ${limitN}\n) SELECT COUNT(*) FROM seq;`
-      );
-    } else {
-      const price = 50 + (idx % 150);
-      const disc = 10 + (idx % 35);
+      const price = 50 + (idx % 180);
+      const disc = 10 + (idx % 40);
       const ok = price > disc;
       addQ(
         'MCQ',
@@ -235,6 +188,47 @@ function buildQuestionBank(targetCount = 1260) {
         'a',
         `CHECK (price > discounted_price) -- ${price}, ${disc}`
       );
+    } else if (mod === 2) {
+      const a = 10 + (idx % 45);
+      const b = 3 + (idx % 9);
+      addQ(
+        'SHORT_ANSWER',
+        `What is the remainder of (${a} % ${b}) in SQL?`,
+        null,
+        String(a % b),
+        `SELECT ${a} % ${b};`
+      );
+    } else if (mod === 3) {
+      const nRows = 2 + (idx % 7);
+      const mRows = 3 + (idx % 6);
+      addQ(
+        'SHORT_ANSWER',
+        `Table A has ${nRows} rows and table B has ${mRows} rows. How many rows does A CROSS JOIN B return?`,
+        null,
+        String(nRows * mRows),
+        `SELECT COUNT(*) FROM a CROSS JOIN b;`
+      );
+    } else if (mod === 4) {
+      const startBal = 100 + (idx % 250);
+      const step1 = 15 + (idx % 40);
+      const step2 = 25 + (idx % 50);
+      addQ(
+        'FILL_BLANK',
+        `Balance starts at ${startBal}. Fill in the first withdrawal amount and the savepoint name:`,
+        null,
+        { b1: String(step1), b2: 'sp1' },
+        `BEGIN;\nUPDATE acc SET balance = balance - (1);\nSAVEPOINT (2);\nUPDATE acc SET balance = balance - ${step2};\nROLLBACK TO SAVEPOINT sp1;\nCOMMIT;`
+      );
+    } else {
+      const startN = 1 + (idx % 5);
+      const limitN = startN + 3 + (idx % 5);
+      addQ(
+        'FILL_BLANK',
+        `Fill in the starting value and the upper bound in the recursive CTE:`,
+        null,
+        { b1: String(startN), b2: String(limitN) },
+        `WITH RECURSIVE seq AS (\n  SELECT (1) AS n\n  UNION ALL\n  SELECT n + 1 FROM seq WHERE n < (2)\n) SELECT * FROM seq;`
+      );
     }
   }
 
@@ -245,10 +239,9 @@ const QUESTION_BANK = buildQuestionBank(1260);
 const MAX_EXAM_SCORE = 40;
 const EXAM_DURATION_SECONDS = 120 * 60;
 
-// Формируем ровно 55 вопросов: 30 MCQ, 15 FILL_BLANK, 10 SHORT_ANSWER
 const MCQ_POOL = QUESTION_BANK.filter(q => q.type === 'MCQ');
-const BLANK_POOL = QUESTION_BANK.filter(q => q.type === 'FILL_BLANK');
 const SHORT_POOL = QUESTION_BANK.filter(q => q.type === 'SHORT_ANSWER');
+const BLANK_POOL = QUESTION_BANK.filter(q => q.type === 'FILL_BLANK');
 
 const usedQuestionIdsByUser = new Map();
 const activeAttemptQuestionMaps = new Map();
@@ -273,8 +266,9 @@ function pickFromPool(pool, count, usedSet) {
   return picked;
 }
 
+// Строгий порядок: сначала 30 MCQ, затем 10 SHORT_ANSWER, затем 15 FILL_BLANK = ровно 55 вопросов
 function pickExamSet(studentName) {
-  const key = String(studentName || 'Student').trim().toLowerCase() || 'student';
+  const key = String(studentName || '').trim().toLowerCase();
   let usedSet = usedQuestionIdsByUser.get(key);
   if (!usedSet) {
     usedSet = new Set();
@@ -282,11 +276,11 @@ function pickExamSet(studentName) {
   }
 
   const mcqs = pickFromPool(MCQ_POOL, 30, usedSet);
-  const blanks = pickFromPool(BLANK_POOL, 15, usedSet);
   const shorts = pickFromPool(SHORT_POOL, 10, usedSet);
+  const blanks = pickFromPool(BLANK_POOL, 15, usedSet);
 
-  const combined = shuffleArray([...mcqs, ...blanks, ...shorts]);
-  return combined.map((q, idx) => ({
+  const ordered = [...mcqs, ...shorts, ...blanks];
+  return ordered.map((q, idx) => ({
     ...q,
     number: idx + 1
   }));
@@ -334,7 +328,11 @@ function nowIso() {
 }
 
 app.post('/api/attempts/start', (req, res) => {
-  const studentName = String(req.body?.studentName || 'Student').trim().slice(0, 80) || 'Student';
+  const studentName = String(req.body?.studentName || '').trim().slice(0, 80);
+  if (!studentName) {
+    return res.status(400).json({ error: 'Имя обязательно для начала экзамена' });
+  }
+
   const quizId = String(req.body?.quizId || 'datebase-final-1-12');
   const selectedQuestions = pickExamSet(studentName);
   const startedAt = nowIso();
@@ -473,7 +471,8 @@ app.get('/api/leaderboard', (req, res) => {
 
   const byUser = new Map();
   for (const r of rows) {
-    const k = String(r.student_name || 'Student').trim().toLowerCase() || 'student';
+    const k = String(r.student_name || '').trim().toLowerCase();
+    if (!k) continue;
     const prev = byUser.get(k);
     if (!prev || Number(r.best_score) > Number(prev.best_score)) {
       byUser.set(k, r);

@@ -27,8 +27,8 @@
       RU: {
         brand: 'QuizCore', examTitle: 'Datebase Final', badge: 'Final exam',
         navExam: 'Экзамен', navResults: 'Результаты', navLeaderboard: 'Лидеры', navAdmin: 'Админ-панель', navFeedback: 'Отзыв',
-        studentNamePh: 'Ваше имя (необязательно)', startExam: 'Начать экзамен',
-        yourScore: 'Ваш балл', onlyFinalShown: 'Показывается только итоговый балл.',
+        studentNamePh: 'Введите ваше имя *', nameRequiredErr: 'Сначала введите своё имя — без него экзамен не начнётся.',
+        startExam: 'Начать экзамен', yourScore: 'Ваш балл', onlyFinalShown: 'Показывается только итоговый балл.',
         startedCol: 'ВРЕМЯ', scoreCol: 'БАЛЛ', pctCol: 'ПРОЦЕНТ', userCol: 'УЧАСТНИК', ptsUnit: 'Б.',
         noResults: 'Завершённых попыток пока нет.', feedbackTitle: 'Отзыв', feedbackSub: 'Оставьте комментарий по экзамену.',
         authorLabel: 'Имя (необязательно)', qOverall: 'Общая оценка (1–5) *', qImprove: 'Комментарий',
@@ -45,8 +45,8 @@
       EN: {
         brand: 'QuizCore', examTitle: 'Datebase Final', badge: 'Final exam',
         navExam: 'Exam', navResults: 'Results', navLeaderboard: 'Leaderboard', navAdmin: 'Admin Panel', navFeedback: 'Feedback',
-        studentNamePh: 'Your name (optional)', startExam: 'Start Exam',
-        yourScore: 'Your score', onlyFinalShown: 'Only the final score is shown.',
+        studentNamePh: 'Enter your name *', nameRequiredErr: 'Enter your name first — starting without a name is not allowed.',
+        startExam: 'Start Exam', yourScore: 'Your score', onlyFinalShown: 'Only the final score is shown.',
         startedCol: 'TIME', scoreCol: 'SCORE', pctCol: 'PERCENT', userCol: 'PARTICIPANT', ptsUnit: 'pts',
         noResults: 'No completed attempts yet.', feedbackTitle: 'Feedback', feedbackSub: 'Leave feedback about the exam.',
         authorLabel: 'Name (optional)', qOverall: 'Overall rating (1–5) *', qImprove: 'Comment',
@@ -63,8 +63,8 @@
       KZ: {
         brand: 'QuizCore', examTitle: 'Datebase Final', badge: 'Final exam',
         navExam: 'Емтихан', navResults: 'Нәтижелер', navLeaderboard: 'Көшбасшылар', navAdmin: 'Әкімші панелі', navFeedback: 'Пікір',
-        studentNamePh: 'Атыңыз (міндетті емес)', startExam: 'Емтиханды бастау',
-        yourScore: 'Сіздің балыңыз', onlyFinalShown: 'Тек қорытынды балл көрсетіледі.',
+        studentNamePh: 'Атыңызды енгізіңіз *', nameRequiredErr: 'Алдымен атыңызды жазыңыз — онсыз емтихан басталмайды.',
+        startExam: 'Емтиханды бастау', yourScore: 'Сіздің балыңыз', onlyFinalShown: 'Тек қорытынды балл көрсетіледі.',
         startedCol: 'УАҚЫТЫ', scoreCol: 'БАЛЛ', pctCol: 'ПАЙЫЗ', userCol: 'ҚАТЫСУШЫ', ptsUnit: 'Б.',
         noResults: 'Аяқталған әрекеттер әлі жоқ.', feedbackTitle: 'Пікір', feedbackSub: 'Емтихан бойынша пікір қалдырыңыз.',
         authorLabel: 'Аты (міндетті емес)', qOverall: 'Жалпы баға (1–5) *', qImprove: 'Пікір',
@@ -324,6 +324,7 @@
 
     function homeView() {
       const lr = S.lastResult;
+      const hasName = Boolean(String(S.studentName || '').trim());
       return `
         <div class="max-w-3xl space-y-4">
           <div class="rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-6 space-y-4">
@@ -335,12 +336,18 @@
             <div class="flex flex-col sm:flex-row gap-3">
               <input
                 type="text"
+                required
                 value="${escapeHtml(S.studentName)}"
                 oninput="Actions.onNameInput(this.value)"
                 placeholder="${tr('studentNamePh')}"
                 class="flex-1 px-3.5 py-2.5 rounded-lg bg-[#f9fafb] dark:bg-[#0d1018] border border-[#d1d5db] dark:border-[#252b3d] text-sm focus:outline-none focus:border-[#5b5ce6]"
               />
-              <button onclick="Actions.startExam()" class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#5b5ce6] hover:bg-[#4b4cd6] text-white transition shrink-0">
+              <button
+                onclick="Actions.startExam()"
+                class="px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-white transition shrink-0 ${
+                  hasName ? 'bg-[#5b5ce6] hover:bg-[#4b4cd6]' : 'bg-gray-400 dark:bg-slate-700 cursor-not-allowed'
+                }"
+              >
                 ${tr('startExam')}
               </button>
             </div>
@@ -356,7 +363,7 @@
 
           ${lr ? `
             <div class="rounded-xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-4 flex items-center justify-between text-xs">
-              <div><span class="font-bold">${escapeHtml(lr.student_name || 'Student')}:</span> ${fmtScore(lr.score)}/40 (${lr.percentage}%)</div>
+              <div><span class="font-bold">${escapeHtml(lr.student_name)}:</span> ${fmtScore(lr.score)}/40 (${lr.percentage}%)</div>
               <button onclick="S.lastResult=null; render();" class="opacity-70 hover:opacity-100">✕</button>
             </div>
           ` : ''}
@@ -381,7 +388,7 @@
 
             <div class="flex items-center gap-2 flex-wrap">
               <span id="exam-timer" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md border border-[#d8dee9] dark:border-[#252b3d] bg-white dark:bg-[#121622] font-mono text-xs font-semibold">${formatTime(S.secondsLeft)}</span>
-              <span class="px-2.5 py-1 rounded-md bg-[#eef2f6] dark:bg-[#181d2b] font-semibold">${escapeHtml(S.attempt?.student_name || 'Student')}</span>
+              <span class="px-2.5 py-1 rounded-md bg-[#eef2f6] dark:bg-[#181d2b] font-semibold">${escapeHtml(S.attempt?.student_name || '')}</span>
               <button onclick="Actions.finishExam()" class="px-3 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white font-semibold">${tr('finishBtn')}</button>
             </div>
           </div>
@@ -467,7 +474,7 @@
       return `
         <div class="max-w-xl mx-auto rounded-2xl border border-[#e5e7eb] dark:border-[#232838] bg-white dark:bg-[#121622] p-5 sm:p-8 space-y-6 text-center">
           <h2 class="text-xl sm:text-2xl font-bold">${escapeHtml(r.title || tr('examTitle'))}</h2>
-          <div class="text-xs opacity-70">${escapeHtml(r.student_name || 'Student')}</div>
+          <div class="text-xs opacity-70">${escapeHtml(r.student_name || '')}</div>
 
           <div class="rounded-xl border border-[#e5e7eb] dark:border-[#1e2433] bg-[#f9fafb] dark:bg-[#0b0e16] px-4 sm:px-6 py-7 space-y-3">
             <div class="text-xs font-medium opacity-65">${tr('yourScore')}</div>
@@ -503,7 +510,7 @@
                   ${S.results.map(a => {
                     const pal = scorePalette(a.percentage);
                     return `<tr>
-                      <td class="py-3 px-3 sm:px-4 font-semibold">${escapeHtml(a.student_name || 'Student')}</td>
+                      <td class="py-3 px-3 sm:px-4 font-semibold">${escapeHtml(a.student_name)}</td>
                       <td class="py-3 px-3 sm:px-4 font-mono opacity-75 whitespace-nowrap">${fmtDateTime(a.finished_at || a.started_at)}</td>
                       <td class="py-3 px-3 sm:px-4 font-mono font-bold whitespace-nowrap ${pal.text}">${fmtScore(a.score)} / 40 ${tr('ptsUnit')}</td>
                       <td class="py-3 px-3 sm:px-4 font-mono ${pal.text}">${a.percentage}%</td>
@@ -535,7 +542,7 @@
                     const pal = scorePalette(row.best_percentage);
                     return `<tr>
                       <td class="py-3 px-3 sm:px-4">${medalBadge(i + 1)}</td>
-                      <td class="py-3 px-3 sm:px-4 font-semibold">${escapeHtml(row.student_name || 'Student')}</td>
+                      <td class="py-3 px-3 sm:px-4 font-semibold">${escapeHtml(row.student_name)}</td>
                       <td class="py-3 px-3 sm:px-4 font-mono font-bold whitespace-nowrap ${pal.text}">${fmtScore(row.best_score)} / 40 ${tr('ptsUnit')}</td>
                       <td class="py-3 px-3 sm:px-4 font-mono ${pal.text}">${row.best_percentage}%</td>
                     </tr>`;
@@ -677,17 +684,25 @@
 
       onNameInput(val) {
         const wasOwner = isOwner();
+        const hadName = Boolean(String(S.studentName || '').trim());
         S.studentName = val;
         localStorage.setItem('qc_student_name', val);
-        if (wasOwner !== isOwner() || (S.view === 'admin' && !isOwner())) {
+        const nowHasName = Boolean(String(S.studentName || '').trim());
+        if (wasOwner !== isOwner() || hadName !== nowHasName || (S.view === 'admin' && !isOwner())) {
           render();
         }
       },
 
       async startExam() {
+        const cleanName = String(S.studentName || '').trim();
+        if (!cleanName) {
+          toast(tr('nameRequiredErr'), 'error');
+          render();
+          return;
+        }
         try {
           const startData = await api('/api/attempts/start', 'POST', {
-            studentName: S.studentName,
+            studentName: cleanName,
             quizId: 'datebase-final-1-12'
           });
           S.questions = startData.questions || [];
