@@ -105,318 +105,400 @@ function isOwnerName(name) {
   return String(name || '').trim() === ADMIN_NICKNAME;
 }
 
+// Уникальные вопросы по разным темам лекций 1–12 без зацикленных шаблонов
 function buildQuestionBank() {
   const bank = [];
   let nextId = 1;
+  const seenTexts = new Set();
 
   const addMcq = (text, opts, ans, code = '') => {
+    const key = `MCQ:${text.trim()}`;
+    if (seenTexts.has(key)) return;
+    seenTexts.add(key);
     bank.push({ id: nextId++, type: 'MCQ', text, options: opts, answer: ans, code });
   };
 
   const addShort = (text, ans, code = '') => {
+    const key = `SHORT:${text.trim()}`;
+    if (seenTexts.has(key)) return;
+    seenTexts.add(key);
     bank.push({ id: nextId++, type: 'SHORT_ANSWER', text, options: null, answer: ans, code });
   };
 
   const addBlank = (text, b1, b2, code = '') => {
+    const key = `BLANK:${text.trim()}:${b1}:${b2}`;
+    if (seenTexts.has(key)) return;
+    seenTexts.add(key);
     bank.push({ id: nextId++, type: 'FILL_BLANK', text, options: null, answer: { b1, b2 }, code });
   };
 
-  // --- СРЕДНИЙ УРОВЕНЬ: JOIN И РЕЛЯЦИОННАЯ АЛГЕБРА (MCQ) ---
-  const joinMediumMcqs = [
+  // --- 36+ РАЗНООБРАЗНЫХ MCQ ПО РАЗНЫМ ТЕМАМ (JOIN, DDL/DML, NULL, KEYS, INDEX, VIEW, TX, CTE, WINDOW) ---
+  const mcqs = [
     {
-      q: 'In a LEFT JOIN between `customers` (left) and `orders` (right), why can putting `AND o.status = \'PAID\'` in `ON` give a different result from putting `WHERE o.status = \'PAID\'`?',
+      q: 'In a LEFT JOIN between `customers` (left) and `orders` (right), what happens when a filter on `orders` is placed in `ON` vs in `WHERE`?',
       opts: {
-        a: 'Condition in ON preserves unmatched customers with NULL order columns; WHERE filters them out',
-        b: 'Condition in ON deletes customers who have any unpaid orders',
-        c: 'WHERE runs before FROM and ignores JOIN keys',
-        d: 'There is no difference for outer joins'
+        a: 'In ON, unmatched customers remain with NULL order columns; in WHERE, unmatched customers are filtered out',
+        b: 'In ON, unmatched customers are deleted; in WHERE, NULLs are converted to 0',
+        c: 'Both behave identically for all outer joins',
+        d: 'Putting a condition in ON causes a syntax error'
       },
       ans: 'a',
-      code: 'SELECT c.name, o.total\nFROM customers c\nLEFT JOIN orders o ON c.id = o.customer_id AND o.status = \'PAID\';'
+      code: 'SELECT c.name, o.id\nFROM customers c\nLEFT JOIN orders o ON c.id = o.customer_id AND o.status = \'PAID\';'
     },
     {
-      q: 'Table `a` has 3 rows with `k = 1` and 2 rows with `k = 2`. Table `b` has 2 rows with `k = 1` and 4 rows with `k = 3`. How many rows does `a INNER JOIN b ON a.k = b.k` produce?',
-      opts: { a: '6', b: '5', c: '8', d: '9' },
+      q: 'Which JOIN returns matching rows from both tables plus unmatched rows from BOTH left and right tables (with NULLs on the missing side)?',
+      opts: { a: 'FULL OUTER JOIN', b: 'INNER JOIN', c: 'CROSS JOIN', d: 'NATURAL JOIN' },
       ans: 'a',
-      code: '-- Matching k=1: 3 * 2 = 6 rows. Other keys have no match on both sides.'
+      code: 'SELECT * FROM left_t FULL OUTER JOIN right_t ON left_t.id = right_t.id;'
     },
     {
-      q: 'Table `a` has 3 rows with `k = 1` and 1 row with `k = 2`. Table `b` has 2 rows with `k = 1` and 1 row with `k = 9`. How many rows does `a LEFT JOIN b ON a.k = b.k` return?',
-      opts: { a: '7', b: '6', c: '5', d: '4' },
+      q: 'Which JOIN creates the Cartesian product of two tables without requiring an ON condition?',
+      opts: { a: 'CROSS JOIN', b: 'LEFT JOIN', c: 'RIGHT JOIN', d: 'SEMI JOIN' },
       ans: 'a',
-      code: '-- k=1: 3 * 2 = 6 rows; k=2: 1 * 1 (with NULLs) = 1 row -> 6 + 1 = 7 rows'
+      code: 'SELECT * FROM sizes CROSS JOIN colors;'
     },
     {
-      q: 'When using `SELECT * FROM t1 JOIN t2 USING (id)` in PostgreSQL, how is the `id` column represented in the output?',
+      q: 'What is a self-join in SQL?',
       opts: {
-        a: 'As a single merged `id` column (using COALESCE of both sides) rather than two duplicate columns',
-        b: 'Hidden from SELECT * output',
-        c: 'Renamed automatically to id_1 and id_2',
-        d: 'Converted to BOOLEAN'
+        a: 'Joining a table to itself using distinct table aliases (e.g., employees and managers)',
+        b: 'Joining a table to a temporary view of the same name twice without aliases',
+        c: 'A join that always returns zero rows',
+        d: 'A join that drops primary keys'
       },
       ans: 'a',
-      code: 'SELECT * FROM t1 JOIN t2 USING (id);'
+      code: 'SELECT e.name AS emp, m.name AS mgr\nFROM employees e\nLEFT JOIN employees m ON e.manager_id = m.id;'
     },
     {
-      q: 'Which query correctly finds departments that have ZERO employees assigned to them?',
+      q: 'Which join clause joins tables by a shared column name and merges the common column into one in SELECT *?',
+      opts: { a: 'USING (col_name)', b: 'ON (col_name)', c: 'GROUP BY (col_name)', d: 'HAVING (col_name)' },
+      ans: 'a',
+      code: 'SELECT * FROM students JOIN enrollments USING (student_id);'
+    },
+    {
+      q: 'Which query finds rows in `departments` that have NO matching rows in `employees`?',
       opts: {
         a: 'SELECT d.name FROM departments d LEFT JOIN employees e ON d.id = e.dept_id WHERE e.id IS NULL;',
         b: 'SELECT d.name FROM departments d INNER JOIN employees e ON d.id = e.dept_id WHERE e.id IS NULL;',
-        c: 'SELECT d.name FROM departments d CROSS JOIN employees e WHERE e.id IS NULL;',
+        c: 'SELECT d.name FROM departments d CROSS JOIN employees e;',
         d: 'SELECT d.name FROM departments d RIGHT JOIN employees e ON d.id = e.dept_id WHERE d.id IS NULL;'
       },
-      ans: 'a',
-      code: 'SELECT d.name\nFROM departments d\nLEFT JOIN employees e ON d.id = e.dept_id\nWHERE e.id IS NULL;'
+      ans: 'a'
     },
     {
-      q: 'In a self-join on `employees(id, name, manager_id)` where the CEO has `manager_id IS NULL`, which JOIN keeps the CEO in the result list along with every employee\'s manager name?',
-      opts: {
-        a: 'LEFT JOIN employees m ON e.manager_id = m.id',
-        b: 'INNER JOIN employees m ON e.manager_id = m.id',
-        c: 'CROSS JOIN employees m',
-        d: 'NATURAL JOIN employees m'
-      },
-      ans: 'a',
-      code: 'SELECT e.name AS employee, m.name AS manager\nFROM employees e\nLEFT JOIN employees m ON e.manager_id = m.id;'
+      q: 'Who introduced the relational data model in 1970?',
+      opts: { a: 'E. F. Codd', b: 'Jim Gray', c: 'Michael Stonebraker', d: 'Ken Thompson' },
+      ans: 'a'
     },
     {
-      q: 'What is a key risk of using `NATURAL JOIN` in production schemas?',
+      q: 'What does Logical Data Independence allow?',
       opts: {
-        a: 'Adding a new column with the same name to a table silently changes which columns are joined',
-        b: 'It always drops rows with NULLs even in outer joins',
-        c: 'It forbids using table aliases',
-        d: 'It locks the entire database cluster'
+        a: 'Changing the logical schema (e.g., splitting a table or adding a column) without breaking external application views',
+        b: 'Running SQL queries without a database server',
+        c: 'Disabling foreign keys globally',
+        d: 'Eliminating indexes'
       },
-      ans: 'a',
-      code: 'SELECT * FROM orders NATURAL JOIN users;'
+      ans: 'a'
     },
     {
-      q: 'If `t1` has 4 rows and `t2` has 0 rows, what does `t1 LEFT JOIN t2 ON t1.id = t2.id` return?',
-      opts: {
-        a: '4 rows with NULLs in `t2` columns',
-        b: '0 rows',
-        c: '8 rows',
-        d: 'Syntax error'
-      },
-      ans: 'a',
-      code: 'SELECT * FROM t1 LEFT JOIN t2 ON t1.id = t2.id;'
+      q: 'Which SQL command removes an entire database and all its objects?',
+      opts: { a: 'DROP DATABASE', b: 'DELETE DATABASE', c: 'TRUNCATE DATABASE', d: 'ALTER DATABASE DROP' },
+      ans: 'a'
     },
     {
-      q: 'If `t1` has 4 rows and `t2` has 0 rows, what does `t1 INNER JOIN t2 ON t1.id = t2.id` return?',
-      opts: {
-        a: '0 rows',
-        b: '4 rows',
-        c: '1 row with NULLs',
-        d: 'Depends on primary key order'
-      },
-      ans: 'a',
-      code: 'SELECT * FROM t1 INNER JOIN t2 ON t1.id = t2.id;'
+      q: 'How many bytes does a standard `integer` (`int4`) column use in PostgreSQL?',
+      opts: { a: '4', b: '2', c: '8', d: '16' },
+      ans: 'a'
     },
     {
-      q: 'Which JOIN is most appropriate when reconciling two lists (e.g., expected items vs received items) to see matches, missing expected items, and unexpected extra items at once?',
+      q: 'What is the maximum standard identifier length in bytes in PostgreSQL before truncation?',
+      opts: { a: '63', b: '32', c: '128', d: '256' },
+      ans: 'a'
+    },
+    {
+      q: 'Which clause on INSERT, UPDATE, or DELETE returns affected rows immediately?',
+      opts: { a: 'RETURNING', b: 'OUTPUT_ROWS', c: 'FETCH', d: 'SELECT_BACK' },
+      ans: 'a'
+    },
+    {
+      q: 'Which SQL keyword eliminates duplicate rows from query output?',
+      opts: { a: 'DISTINCT', b: 'UNIQUE', c: 'SINGLE', d: 'FILTER' },
+      ans: 'a'
+    },
+    {
+      q: 'Where are aggregate conditions like `COUNT(*) > 5` evaluated in a query with `GROUP BY`?',
+      opts: { a: 'In the HAVING clause after grouping', b: 'In the WHERE clause before FROM', c: 'In the ORDER BY clause', d: 'In CREATE INDEX' },
+      ans: 'a'
+    },
+    {
+      q: 'In `A UNION B INTERSECT C`, which set operator has higher precedence?',
+      opts: { a: 'INTERSECT', b: 'UNION', c: 'Both have equal precedence from right to left', d: 'Neither is standard SQL' },
+      ans: 'a'
+    },
+    {
+      q: 'What does `TRUE AND NULL` evaluate to in SQL three-valued logic?',
+      opts: { a: 'NULL', b: 'TRUE', c: 'FALSE', d: '0' },
+      ans: 'a'
+    },
+    {
+      q: 'What does `FALSE AND NULL` evaluate to in SQL three-valued logic?',
+      opts: { a: 'FALSE', b: 'NULL', c: 'TRUE', d: 'UNKNOWN_ERROR' },
+      ans: 'a'
+    },
+    {
+      q: 'What does `TRUE OR NULL` evaluate to in SQL three-valued logic?',
+      opts: { a: 'TRUE', b: 'NULL', c: 'FALSE', d: 'ERROR' },
+      ans: 'a'
+    },
+    {
+      q: 'What does `COALESCE(NULL, \'fallback\', \'other\')` return?',
+      opts: { a: '\'fallback\'', b: 'NULL', c: '\'other\'', d: 'TRUE' },
+      ans: 'a'
+    },
+    {
+      q: 'What does `NULLIF(10, 10)` return?',
+      opts: { a: 'NULL', b: '10', c: '0', d: 'TRUE' },
+      ans: 'a'
+    },
+    {
+      q: 'What does a `PRIMARY KEY` constraint guarantee?',
+      opts: { a: 'Uniqueness and NOT NULL', b: 'Auto-incrementing text values', c: 'Cascading deletes on all tables', d: 'Full-text search indexing' },
+      ans: 'a'
+    },
+    {
+      q: 'What happens when a referenced parent row is deleted under `ON DELETE RESTRICT` while matching child rows exist?',
+      opts: { a: 'The delete is rejected with an error', b: 'Matching child rows are deleted automatically', c: 'Child foreign keys become NULL', d: 'The parent row is archived to a log table' },
+      ans: 'a'
+    },
+    {
+      q: 'Which index type is created by default by `CREATE INDEX` in PostgreSQL?',
+      opts: { a: 'B-tree', b: 'Hash', c: 'GIN', d: 'BRIN' },
+      ans: 'a'
+    },
+    {
+      q: 'Which index type is designed specifically for simple equality (`=`) operators?',
+      opts: { a: 'Hash', b: 'B-tree', c: 'GiST', d: 'SP-GiST' },
+      ans: 'a'
+    },
+    {
+      q: 'In `CREATE VIEW ... WITH CASCADED CHECK OPTION`, what is checked on INSERT/UPDATE?',
       opts: {
-        a: 'FULL OUTER JOIN',
-        b: 'INNER JOIN',
-        c: 'CROSS JOIN',
-        d: 'SEMI JOIN'
+        a: 'Conditions of the current view and all underlying views',
+        b: 'Only NOT NULL constraints on the base table',
+        c: 'Only indexes on primary keys',
+        d: 'Nothing unless a trigger fires'
       },
-      ans: 'a',
-      code: 'SELECT exp.sku, rec.sku\nFROM expected exp\nFULL OUTER JOIN received rec ON exp.sku = rec.sku;'
+      ans: 'a'
+    },
+    {
+      q: 'How do you refresh a materialized view in PostgreSQL without blocking concurrent SELECT reads (assuming a unique index exists)?',
+      opts: {
+        a: 'REFRESH MATERIALIZED VIEW CONCURRENTLY view_name;',
+        b: 'REBUILD MATERIALIZED VIEW view_name;',
+        c: 'UPDATE MATERIALIZED VIEW view_name;',
+        d: 'ALTER VIEW view_name REFRESH;'
+      },
+      ans: 'a'
+    },
+    {
+      q: 'Which function parameter mode passes an input value into a function and returns a modified output value?',
+      opts: { a: 'INOUT', b: 'ONLY_IN', c: 'STATIC', d: 'READONLY' },
+      ans: 'a'
+    },
+    {
+      q: 'Which keyword lets a PostgreSQL function accept a variable number of arguments of a given type as an array?',
+      opts: { a: 'VARIADIC', b: 'SPREAD', c: 'PARAMS', d: 'DYNAMIC_ARGS' },
+      ans: 'a'
+    },
+    {
+      q: 'Which ACID property ensures all operations in a transaction succeed together or none take effect?',
+      opts: { a: 'Atomicity', b: 'Consistency', c: 'Isolation', d: 'Durability' },
+      ans: 'a'
+    },
+    {
+      q: 'Which command reverts changes back to a named savepoint without aborting the entire transaction?',
+      opts: { a: 'ROLLBACK TO SAVEPOINT sp1;', b: 'DROP SAVEPOINT sp1;', c: 'ABORT TRANSACTION sp1;', d: 'RESET SESSION;' },
+      ans: 'a'
+    },
+    {
+      q: 'Which keyword introduces a Common Table Expression (CTE)?',
+      opts: { a: 'WITH', b: 'CTE', c: 'DEFINE_QUERY', d: 'SUBQUERY' },
+      ans: 'a'
+    },
+    {
+      q: 'What is a key difference between a window function (`OVER (...)`) and `GROUP BY`?',
+      opts: {
+        a: 'Window functions keep individual rows intact instead of collapsing each group into one row',
+        b: 'Window functions cannot be used with ORDER BY',
+        c: 'GROUP BY always requires OVER ()',
+        d: 'Window functions delete duplicate rows automatically'
+      },
+      ans: 'a'
+    },
+    {
+      q: 'Which window function assigns 1, 2, 3... with no ties and no gaps?',
+      opts: { a: 'ROW_NUMBER()', b: 'RANK()', c: 'DENSE_RANK()', d: 'NTILE(1)' },
+      ans: 'a'
+    },
+    {
+      q: 'What must a `WITH RECURSIVE` query include so it terminates properly?',
+      opts: {
+        a: 'A base (anchor) member and a recursive condition that stops expanding',
+        b: 'An explicit COMMIT inside the CTE',
+        c: 'A FULL OUTER JOIN on system catalogs',
+        d: 'A UNIQUE index on the CTE result'
+      },
+      ans: 'a'
+    },
+    {
+      q: 'Under the `READ COMMITTED` isolation level in PostgreSQL, what does a statement see?',
+      opts: {
+        a: 'Only data committed before that individual statement began',
+        b: 'Uncommitted dirty writes from other active transactions',
+        c: 'A frozen snapshot of the entire database from when the session first connected',
+        d: 'No rows until COMMIT is run'
+      },
+      ans: 'a'
+    },
+    {
+      q: 'Which SQL clause sorts the final output rows of a SELECT query?',
+      opts: { a: 'ORDER BY', b: 'GROUP BY', c: 'PARTITION BY', d: 'HAVING' },
+      ans: 'a'
     }
   ];
 
-  // --- СРЕДНИЙ УРОВЕНЬ: ОСТАЛЬНЫЕ ЛЕКЦИИ 1–12 (MCQ) ---
-  const otherMediumMcqs = [
-    { q: 'Who introduced the relational data model in 1970 in "A Relational Model of Data for Large Shared Data Banks"?', opts: { a: 'E. F. Codd', b: 'Jim Gray', c: 'Michael Stonebraker', d: 'Donald Knuth' }, ans: 'a' },
-    { q: 'Which level of data abstraction hides physical storage details and indexing structures?', opts: { a: 'Logical level', b: 'Physical level', c: 'Hardware level', d: 'Binary level' }, ans: 'a' },
-    { q: 'What does Physical Data Independence mean?', opts: { a: 'Changing physical schema without changing logical schema', b: 'Running SQL without a DBMS', c: 'Disabling indexes across all tables', d: 'Converting SQL into assembly manually' }, ans: 'a' },
-    { q: 'Which SQL statement removes an entire database along with its catalog entries and data directory?', opts: { a: 'DROP DATABASE', b: 'DELETE DATABASE', c: 'TRUNCATE DATABASE', d: 'REMOVE DATABASE' }, ans: 'a' },
-    { q: 'How many bytes does the integer data type occupy in PostgreSQL?', opts: { a: '4', b: '2', c: '8', d: '16' }, ans: 'a' },
-    { q: 'What is the maximum standard identifier length in bytes in PostgreSQL?', opts: { a: '63', b: '32', c: '128', d: '255' }, ans: 'a' },
-    { q: 'Which DML clause returns modified or deleted rows directly from the statement?', opts: { a: 'RETURNING', b: 'OUTPUTTING', c: 'FETCHING', d: 'YIELDING' }, ans: 'a' },
-    { q: 'Which SQL keyword removes duplicate rows from a SELECT result?', opts: { a: 'DISTINCT', b: 'UNIQUE_ROWS', c: 'NODUP', d: 'COMPACT' }, ans: 'a' },
-    { q: 'What does the HAVING clause filter compared to WHERE?', opts: { a: 'Groups after GROUP BY aggregation', b: 'Individual rows before FROM', c: 'Only text columns', d: 'Only B-tree indexes' }, ans: 'a' },
-    { q: 'Which set operator has higher precedence in A UNION B INTERSECT C?', opts: { a: 'INTERSECT', b: 'UNION', c: 'Equal precedence left-to-right only', d: 'Depends on table order' }, ans: 'a' },
-    { q: 'What is the result of TRUE AND NULL in SQL three-valued logic?', opts: { a: 'NULL', b: 'TRUE', c: 'FALSE', d: 'ERROR' }, ans: 'a' },
-    { q: 'What is the result of FALSE AND NULL in SQL three-valued logic?', opts: { a: 'FALSE', b: 'NULL', c: 'TRUE', d: 'ERROR' }, ans: 'a' },
-    { q: 'What is the result of TRUE OR NULL in SQL three-valued logic?', opts: { a: 'TRUE', b: 'NULL', c: 'FALSE', d: 'ERROR' }, ans: 'a' },
-    { q: 'Which function returns the first non-NULL argument from a list?', opts: { a: 'COALESCE', b: 'NULLIF', c: 'GREATEST', d: 'LEAST' }, ans: 'a' },
-    { q: 'Which constraint enforces both uniqueness and non-NULL values?', opts: { a: 'PRIMARY KEY', b: 'UNIQUE without NOT NULL', c: 'DEFAULT', d: 'CHECK (false)' }, ans: 'a' },
-    { q: 'Which referential action prevents deleting a parent row when referencing child rows exist?', opts: { a: 'ON DELETE RESTRICT', b: 'ON DELETE CASCADE', c: 'SET DEFAULT', d: 'ALLOW ORPHAN' }, ans: 'a' },
-    { q: 'Which index type is created by default in PostgreSQL when running CREATE INDEX?', opts: { a: 'B-tree', b: 'Hash', c: 'GIN', d: 'BRIN' }, ans: 'a' },
-    { q: 'Which CHECK OPTION mode checks conditions of the current view and all underlying views?', opts: { a: 'CASCADED', b: 'LOCAL', c: 'SHALLOW', d: 'DIRECT' }, ans: 'a' },
-    { q: 'Which parameter mode passes a value into a function and returns an updated value back?', opts: { a: 'INOUT', b: 'ONLY_IN', c: 'STATIC', d: 'VOID_OUT' }, ans: 'a' },
-    { q: 'Which ACID property guarantees that a transaction executes all-or-nothing?', opts: { a: 'Atomicity', b: 'Consistency', c: 'Isolation', d: 'Durability' }, ans: 'a' }
-  ];
-
-  // --- СРЕДНИЙ УРОВЕНЬ: SHORT ANSWER (10+ вопросов, включая JOIN и SQL) ---
-  const mediumShort = [
-    { q: 'Table `a` has 3 rows with key=1 and table `b` has 4 rows with key=1. How many rows does `a INNER JOIN b ON a.key = b.key` return for key=1?', ans: '12', code: 'SELECT * FROM a INNER JOIN b ON a.key = b.key;' },
-    { q: 'Table `students` has 5 rows and `clubs` has 3 rows. How many rows does `students CROSS JOIN clubs` return?', ans: '15', code: 'SELECT COUNT(*) FROM students CROSS JOIN clubs;' },
-    { q: 'Which JOIN keyword keeps all rows from the left table and fills unmatched right columns with NULL?', ans: 'LEFT JOIN', code: 'SELECT * FROM c ___ o ON c.id = o.customer_id;' },
-    { q: 'Which JOIN keyword keeps unmatched rows from BOTH left and right tables?', ans: 'FULL OUTER JOIN', code: 'SELECT * FROM a ___ b ON a.id = b.id;' },
-    { q: 'Which clause in a JOIN specifies a common column name instead of writing ON left.col = right.col?', ans: 'USING', code: 'SELECT * FROM orders JOIN customers ___ (customer_id);' },
+  // --- 14+ РАЗНООБРАЗНЫХ SHORT ANSWER (включая JOIN и разные темы) ---
+  const shorts = [
     { q: 'Which SQL sublanguage defines database schemas (CREATE, ALTER, DROP)? Write the acronym.', ans: 'DDL' },
     { q: 'Which SQL sublanguage manipulates data inside tables (INSERT, UPDATE, DELETE)? Write the acronym.', ans: 'DML' },
+    { q: 'Which JOIN keyword returns the Cartesian product of two tables?', ans: 'CROSS JOIN', code: 'SELECT * FROM a ___ b;' },
+    { q: 'Which JOIN keyword keeps all rows from the left table even when there is no match in the right table?', ans: 'LEFT JOIN', code: 'SELECT * FROM customers c ___ orders o ON c.id = o.customer_id;' },
+    { q: 'Which JOIN keyword returns only rows that match in both tables according to the join condition?', ans: 'INNER JOIN', code: 'SELECT * FROM users u ___ roles r ON u.role_id = r.id;' },
+    { q: 'Which JOIN keyword keeps unmatched rows from both left and right tables?', ans: 'FULL OUTER JOIN', code: 'SELECT * FROM t1 ___ t2 ON t1.id = t2.id;' },
+    { q: 'Which join clause specifies a shared column name to match on (e.g., USING (id))?', ans: 'USING', code: 'SELECT * FROM a JOIN b ___ (id);' },
+    { q: 'Table `a` has 4 rows and table `b` has 5 rows. How many rows does `a CROSS JOIN b` return?', ans: '20', code: 'SELECT COUNT(*) FROM a CROSS JOIN b;' },
     { q: 'Which SQL keyword removes duplicate rows from a SELECT result?', ans: 'DISTINCT' },
     { q: 'Which keyword starts a Common Table Expression (CTE)?', ans: 'WITH' },
-    { q: 'Which SQL command rolls back partial changes to a named point inside a transaction?', ans: 'ROLLBACK TO SAVEPOINT' }
+    { q: 'Which SQL command rolls back work to a savepoint inside a transaction?', ans: 'ROLLBACK TO SAVEPOINT' },
+    { q: 'Which function returns the first non-NULL value among its arguments?', ans: 'COALESCE' },
+    { q: 'Which window function numbers rows sequentially (1, 2, 3...) without ties?', ans: 'ROW_NUMBER()' },
+    { q: 'Which SQL sublanguage controls user privileges (GRANT, REVOKE)? Write the acronym.', ans: 'DCL' }
   ];
 
-  // --- СРЕДНИЙ УРОВЕНЬ: FILL IN THE BLANK (15+ вопросов, 2 пропуска, много JOIN) ---
-  const mediumBlanks = [
+  // --- 18+ РАЗНООБРАЗНЫХ FILL IN THE BLANK (2 пропуска, разные темы и JOIN) ---
+  const blanks = [
     {
-      q: 'Fill in the missing join type and filter to find customers with NO orders:',
+      q: 'Complete the LEFT JOIN query to find customers with no orders:',
       b1: 'LEFT JOIN',
       b2: 'IS NULL',
       code: 'SELECT c.name\nFROM customers c\n(1) orders o ON c.id = o.customer_id\nWHERE o.id (2);'
     },
     {
-      q: 'Fill in the missing join keyword and join condition keyword for an inner join:',
+      q: 'Complete the INNER JOIN query between orders and customers:',
       b1: 'INNER JOIN',
       b2: 'ON',
-      code: 'SELECT e.name, d.dept_name\nFROM employees e\n(1) departments d (2) e.dept_id = d.id;'
+      code: 'SELECT o.id, c.name\nFROM orders o\n(1) customers c (2) o.customer_id = c.id;'
     },
     {
-      q: 'Fill in the missing keywords for a Cartesian join and a USING clause:',
+      q: 'Complete the queries using CROSS JOIN and USING:',
       b1: 'CROSS JOIN',
       b2: 'USING',
-      code: 'SELECT * FROM sizes (1) colors;\nSELECT * FROM t1 JOIN t2 (2) (id);'
+      code: 'SELECT * FROM sizes (1) colors;\nSELECT * FROM students JOIN enrollments (2) (student_id);'
     },
     {
-      q: 'Fill in the missing keywords to join employees with their managers in a self-join:',
+      q: 'Complete the self-join on employees to show each employee and their manager:',
       b1: 'LEFT JOIN',
       b2: 'manager_id',
-      code: 'SELECT e.name AS emp, m.name AS mgr\nFROM employees e\n(1) employees m ON e.(2) = m.id;'
+      code: 'SELECT e.name AS employee, m.name AS manager\nFROM employees e\n(1) employees m ON e.(2) = m.id;'
     },
     {
-      q: 'Fill in the missing keywords to join three tables (`orders`, `order_items`, `products`):',
+      q: 'Complete the join across three tables (`orders`, `order_items`, `products`):',
       b1: 'JOIN',
       b2: 'ON',
-      code: 'SELECT o.id, p.name\nFROM orders o\n(1) order_items oi (2) o.id = oi.order_id\nJOIN products p ON oi.product_id = p.id;'
+      code: 'SELECT o.id, p.title\nFROM orders o\n(1) order_items oi (2) o.id = oi.order_id\nJOIN products p ON oi.product_id = p.id;'
     },
     {
-      q: 'Fill in the missing join type and fallback function for a full outer reconciliation query:',
+      q: 'Complete the FULL OUTER JOIN reconciliation query:',
       b1: 'FULL OUTER JOIN',
       b2: 'COALESCE',
-      code: 'SELECT (1) (a.id, b.id) AS id\nFROM a\n(2) b ON a.id = b.id;'
+      code: 'SELECT (1) (a.code, b.code) AS code\nFROM a\n(2) b ON a.code = b.code;'
     },
     {
-      q: 'Fill in the missing keywords to join categories with products and filter groups with HAVING:',
-      b1: 'JOIN',
+      q: 'Complete the LEFT JOIN with GROUP BY and HAVING:',
+      b1: 'LEFT JOIN',
       b2: 'HAVING',
-      code: 'SELECT cat.name, COUNT(p.id) AS cnt\nFROM categories cat\nLEFT (1) products p ON cat.id = p.category_id\nGROUP BY cat.name\n(2) COUNT(p.id) > 1;'
+      code: 'SELECT d.name, COUNT(e.id) AS emp_cnt\nFROM departments d\n(1) employees e ON d.id = e.dept_id\nGROUP BY d.name\n(2) COUNT(e.id) >= 1;'
     },
     {
-      q: 'Fill in the missing keywords for adding a column and dropping a table:',
+      q: 'Complete the ALTER TABLE and DROP TABLE statements:',
       b1: 'ADD COLUMN',
       b2: 'DROP TABLE',
       code: 'ALTER TABLE distributors (1) address varchar(30);\n(2) films CASCADE;'
     },
     {
-      q: 'Fill in the missing keywords for creating and dropping a view:',
+      q: 'Complete the CREATE VIEW and DROP VIEW statements:',
       b1: 'CREATE VIEW',
       b2: 'DROP VIEW',
-      code: '(1) sales_summary AS SELECT 1 AS ok;\n(2) IF EXISTS sales_summary;'
+      code: '(1) active_users AS SELECT id FROM users;\n(2) IF EXISTS active_users;'
     },
     {
-      q: 'Fill in the missing keywords for starting and committing a transaction:',
+      q: 'Complete the transaction block keywords:',
       b1: 'BEGIN',
       b2: 'COMMIT',
-      code: '(1);\nUPDATE accounts SET balance = balance - 10;\n(2);'
+      code: '(1);\nUPDATE accounts SET balance = balance - 25;\n(2);'
     },
     {
-      q: 'Fill in the missing keywords for setting a savepoint and rolling back to it:',
+      q: 'Complete the SAVEPOINT and rollback keywords:',
       b1: 'SAVEPOINT',
       b2: 'ROLLBACK TO SAVEPOINT',
-      code: 'BEGIN;\n(1) sp1;\nUPDATE accounts SET balance = balance - 50;\n(2) sp1;\nCOMMIT;'
+      code: 'BEGIN;\n(1) sp_check;\nDELETE FROM temp_logs;\n(2) sp_check;\nCOMMIT;'
     },
     {
-      q: 'Fill in the missing keywords for defining a recursive CTE and combining anchor with recursion:',
+      q: 'Complete the recursive CTE header and union operator:',
       b1: 'WITH RECURSIVE',
       b2: 'UNION ALL',
-      code: '(1) tree AS (\n  SELECT 1 AS n\n  (2)\n  SELECT n + 1 FROM tree WHERE n < 5\n) SELECT * FROM tree;'
+      code: '(1) nums AS (\n  SELECT 1 AS n\n  (2)\n  SELECT n + 1 FROM nums WHERE n < 5\n) SELECT * FROM nums;'
     },
     {
-      q: 'Fill in the missing keywords for a window function OVER clause and partitioning by department:',
+      q: 'Complete the window function OVER and PARTITION BY clause:',
       b1: 'OVER',
       b2: 'PARTITION BY',
-      code: 'SELECT name, salary,\n  AVG(salary) (1) ((2) department) AS avg_dept\nFROM employees;'
+      code: 'SELECT name, dept, salary,\n  RANK() (1) ((2) dept ORDER BY salary DESC) AS rnk\nFROM employees;'
     },
     {
-      q: 'Fill in the missing keywords for creating an index and refreshing a materialized view:',
+      q: 'Complete the index creation and materialized view refresh statements:',
       b1: 'CREATE INDEX',
       b2: 'REFRESH MATERIALIZED VIEW',
-      code: '(1) idx_emp_dept ON employees(department);\n(2) mv_dept_stats;'
+      code: '(1) idx_orders_customer ON orders(customer_id);\n(2) mv_daily_sales;'
     },
     {
-      q: 'Fill in the missing keywords to define a CTE and join it with customers:',
+      q: 'Complete the CTE definition and join with `customers`:',
       b1: 'WITH',
       b2: 'JOIN',
-      code: '(1) top_orders AS (\n  SELECT customer_id, SUM(amount) AS spent\n  FROM orders GROUP BY customer_id\n)\nSELECT c.name, t.spent FROM top_orders t (2) customers c ON t.customer_id = c.id;'
+      code: '(1) big_orders AS (\n  SELECT customer_id, SUM(amount) AS total\n  FROM orders GROUP BY customer_id\n)\nSELECT c.name, b.total FROM big_orders b (2) customers c ON b.customer_id = c.id;'
+    },
+    {
+      q: 'Complete the `INSERT ... RETURNING` and `DELETE ... RETURNING` statements:',
+      b1: 'INSERT INTO',
+      b2: 'RETURNING',
+      code: '(1) items(name) VALUES (\'Book\') (2) id;'
+    },
+    {
+      q: 'Complete the `SELECT DISTINCT` and `ORDER BY` query:',
+      b1: 'SELECT DISTINCT',
+      b2: 'ORDER BY',
+      code: '(1) city\nFROM customers\n(2) city ASC;'
+    },
+    {
+      q: 'Complete the `CHECK` and `FOREIGN KEY` constraint clauses:',
+      b1: 'CHECK',
+      b2: 'REFERENCES',
+      code: 'CREATE TABLE line_items (\n  qty int (1) (qty > 0),\n  order_id int (2) orders(id)\n);'
     }
   ];
 
-  for (const m of joinMediumMcqs) addMcq(m.q, m.opts, m.ans, m.code || '');
-  for (const m of otherMediumMcqs) addMcq(m.q, m.opts, m.ans, m.code || '');
-  for (const s of mediumShort) addShort(s.q, s.ans, s.code || '');
-  for (const b of mediumBlanks) addBlank(b.q, b.b1, b.b2, b.code || '');
-
-  // Дополняем пул до 1260+ вопросов разнообразными средними сценариями по JOIN и SQL
-  const cyclePool = [
-    {
-      type: 'MCQ',
-      q: 'In `SELECT c.name, o.id FROM customers c LEFT JOIN orders o ON c.id = o.customer_id WHERE o.amount > 100`, what happens to a customer who has ONLY an order with `amount = 50`?',
-      opts: {
-        a: 'The customer row is excluded because `WHERE o.amount > 100` evaluates to FALSE/UNKNOWN',
-        b: 'The customer row is kept with `o.id = NULL`',
-        c: 'The customer row is duplicated twice',
-        d: 'PostgreSQL raises a join type conflict'
-      },
-      ans: 'a',
-      code: 'SELECT c.name, o.id\nFROM customers c\nLEFT JOIN orders o ON c.id = o.customer_id\nWHERE o.amount > 100;'
-    },
-    {
-      type: 'MCQ',
-      q: 'Which join condition properly matches two tables when both have `org_id` and `dept_id` columns that must match together?',
-      opts: {
-        a: 'ON a.org_id = b.org_id AND a.dept_id = b.dept_id',
-        b: 'ON a.org_id = b.org_id OR a.dept_id = b.dept_id',
-        c: 'USING (org_id) without dept_id when dept_id differs',
-        d: 'CROSS JOIN without conditions'
-      },
-      ans: 'a',
-      code: 'SELECT * FROM a JOIN b ON a.org_id = b.org_id AND a.dept_id = b.dept_id;'
-    },
-    {
-      type: 'SHORT_ANSWER',
-      q: 'Table `a` has 3 rows with id=1 and 2 rows with id=2. Table `b` has 2 rows with id=1 and 1 row with id=2. How many rows does `a INNER JOIN b ON a.id = b.id` return?',
-      ans: '8',
-      code: '-- id=1: 3*2 = 6; id=2: 2*1 = 2; total = 8'
-    },
-    {
-      type: 'SHORT_ANSWER',
-      q: 'What SQL JOIN clause returns all rows from the right table and NULLs for non-matching left rows?',
-      ans: 'RIGHT JOIN',
-      code: 'SELECT * FROM left_tbl ___ right_tbl ON left_tbl.id = right_tbl.id;'
-    },
-    {
-      type: 'FILL_BLANK',
-      q: 'Fill in the missing keywords to join `invoices` and `payments` while keeping unpaid invoices:',
-      b1: 'LEFT JOIN',
-      b2: 'ON',
-      code: 'SELECT i.id, p.paid_at\nFROM invoices i\n(1) payments p (2) i.id = p.invoice_id;'
-    }
-  ];
-
-  let cIdx = 0;
-  while (bank.length < 1260) {
-    const item = cyclePool[cIdx % cyclePool.length];
-    cIdx++;
-    if (item.type === 'MCQ') addMcq(item.q, item.opts, item.ans, item.code);
-    else if (item.type === 'SHORT_ANSWER') addShort(item.q, item.ans, item.code);
-    else addBlank(item.q, item.b1, item.b2, item.code);
-  }
+  for (const m of mcqs) addMcq(m.q, m.opts, m.ans, m.code || '');
+  for (const s of shorts) addShort(s.q, s.ans, s.code || '');
+  for (const b of blanks) addBlank(b.q, b.b1, b.b2, b.code || '');
 
   return bank;
 }
@@ -429,7 +511,6 @@ const MCQ_POOL = QUESTION_BANK.filter(q => q.type === 'MCQ');
 const SHORT_POOL = QUESTION_BANK.filter(q => q.type === 'SHORT_ANSWER');
 const BLANK_POOL = QUESTION_BANK.filter(q => q.type === 'FILL_BLANK');
 
-const usedQuestionIdsByUser = new Map();
 const activeAttemptQuestionMaps = new Map();
 
 function shuffleArray(arr) {
@@ -441,29 +522,26 @@ function shuffleArray(arr) {
   return copy;
 }
 
-function pickFromPool(pool, count, usedSet) {
-  let avail = pool.filter(q => !usedSet.has(q.id));
-  if (avail.length < count) {
-    for (const q of pool) usedSet.delete(q.id);
-    avail = [...pool];
+// Выбирает ровно `count` уникальных вопросов без повторов внутри одной попытки
+function pickUniqueSlice(pool, count) {
+  const seenInAttempt = new Set();
+  const uniqueList = [];
+  for (const q of shuffleArray(pool)) {
+    const norm = String(q.text || '').trim().toLowerCase();
+    if (seenInAttempt.has(q.id) || seenInAttempt.has(norm)) continue;
+    seenInAttempt.add(q.id);
+    seenInAttempt.add(norm);
+    uniqueList.push(q);
+    if (uniqueList.length === count) break;
   }
-  const picked = shuffleArray(avail).slice(0, count);
-  for (const q of picked) usedSet.add(q.id);
-  return picked;
+  return uniqueList;
 }
 
-// Строго: сначала 30 MCQ, затем 10 SHORT_ANSWER, затем 15 FILL_BLANK = 55 вопросов
-function pickExamSet(studentName) {
-  const key = String(studentName || '').trim().toLowerCase();
-  let usedSet = usedQuestionIdsByUser.get(key);
-  if (!usedSet) {
-    usedSet = new Set();
-    usedQuestionIdsByUser.set(key, usedSet);
-  }
-
-  const mcqs = pickFromPool(MCQ_POOL, 30, usedSet);
-  const shorts = pickFromPool(SHORT_POOL, 10, usedSet);
-  const blanks = pickFromPool(BLANK_POOL, 15, usedSet);
+// Строго: сначала 30 MCQ, затем 10 SHORT_ANSWER, затем 15 FILL_BLANK = 55 вопросов без повторов
+function pickExamSet() {
+  const mcqs = pickUniqueSlice(MCQ_POOL, 30);
+  const shorts = pickUniqueSlice(SHORT_POOL, 10);
+  const blanks = pickUniqueSlice(BLANK_POOL, 15);
 
   const ordered = [...mcqs, ...shorts, ...blanks];
   return ordered.map((q, idx) => ({
@@ -515,7 +593,7 @@ app.post('/api/attempts/start', (req, res) => {
   }
 
   const quizId = String(req.body?.quizId || 'datebase-final-1-12');
-  const selectedQuestions = pickExamSet(studentName);
+  const selectedQuestions = pickExamSet();
   const startedAt = nowIso();
 
   const ins = db.prepare(`
